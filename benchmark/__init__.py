@@ -1,1 +1,1 @@
-"""Benchmark des agents AwaleAI (voir benchmark/benchmark.py)."""
+"""Local, reproducible AwaleAI experiments."""

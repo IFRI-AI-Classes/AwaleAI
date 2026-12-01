@@ -1,5 +1,4 @@
 import random
-from engine.rules import Rules
 
 
 def random_move(game) -> int | None:
@@ -9,7 +8,7 @@ def random_move(game) -> int | None:
         game: Current Game instance.
 
     Returns:
-        int | None: Randomly selected hole index, or None if no legal moves exist.
+        int: Randomly selected hole index.
     """
-    valid_moves = Rules.get_valid_moves(game.board, game.current_player)
+    valid_moves = game.get_valid_moves()
     return random.choice(valid_moves) if valid_moves else None

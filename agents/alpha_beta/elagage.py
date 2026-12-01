@@ -1,102 +1,60 @@
-"""Agent Alpha-Bêta : Minimax avec élagage alpha-bêta.
-
-Cet agent est une pure optimisation de ``agents/minimax/minimax.py`` :
-
-* même fonction d'évaluation (``agents.heuristic.heuristic.evaluate``),
-  toujours calculée du point de vue du joueur racine, comme Minimax ;
-* même condition d'arrêt (profondeur atteinte ou joueur courant sans coup
-  légal), comme ``Minimax.is_terminal`` ;
-* même formulation MAX / MIN.
-
-Seule différence : les branches qui ne peuvent pas modifier le résultat sont
-coupées (alpha >= beta). À profondeur égale, Alpha-Bêta renvoie donc la même
-valeur que Minimax et un coup de même valeur (le départage des égalités peut
-différer : Minimax mélange les coups, Alpha-Bêta les parcourt dans l'ordre),
-en explorant moins de nœuds.
-"""
-
+"""Minimax with alpha-beta pruning and a fixed root-player perspective."""
 import math
-from typing import Optional, Tuple
 
-from engine.rules import Rules
-from engine.game import Game
-from agents.heuristic.heuristic import heuristic
+from agents.heuristic.heuristic import WIN_SCORE, heuristic
 
 
-def _is_terminal(state) -> bool:
-    """Same terminal test as Minimax.is_terminal: no legal move left."""
-    return not Rules.get_valid_moves(state.board, state.current_player)
+def evaluate(state, player):
+    return heuristic.evaluate(state, player)
 
 
-def _child(state, hole):
-    """Return a new Game obtained by playing ``hole`` from ``state``."""
-    child = Game()
-    child.board = state.board.copy()
-    child.score_p1 = state.score_p1
-    child.score_p2 = state.score_p2
-    child.current_player = state.current_player
-    child.play_move(hole)
-    return child
+class _Search:
+    def __init__(self):
+        self.nodes = 0
 
-
-def alpha_beta(state, depth, alpha, beta, root_player, _counter: Optional[list[int]] = None) -> float:
-    """Run minimax search with alpha-beta pruning.
-
-    Args:
-        state: Current Game instance.
-        depth: Remaining search depth.
-        alpha: Best value already guaranteed to MAX (root player).
-        beta: Best value already guaranteed to MIN (opponent).
-        root_player: Player whose perspective is maximized (same role as
-            ``root_player`` in Minimax.minimax).
-        _counter: Optional single-element list used to count explored nodes
-            without shared mutable global state.
-
-    Returns:
-        float: Heuristic value of the state from root_player's perspective.
-    """
-    if _counter is not None:
-        _counter[0] += 1
-
-    if depth <= 0 or _is_terminal(state):
-        return heuristic.evaluate(state, root_player)
-
-    moves = Rules.get_valid_moves(state.board, state.current_player)
-
-    if state.current_player == root_player:
-        value = -math.inf
-        for hole in moves:
-            value = max(value, alpha_beta(_child(state, hole), depth - 1, alpha, beta, root_player, _counter))
-            alpha = max(alpha, value)
+    def run(self, state, depth, alpha, beta, root_player):
+        self.nodes += 1
+        if depth <= 0 or state.is_game_over():
+            return evaluate(state, root_player)
+        maximizing = state.current_player == root_player
+        value = -math.inf if maximizing else math.inf
+        for hole in state.get_valid_moves():
+            child = state.copy()
+            child.play_move(hole)
+            score = self.run(child, depth - 1, alpha, beta, root_player)
+            if maximizing:
+                value = max(value, score)
+                alpha = max(alpha, value)
+            else:
+                value = min(value, score)
+                beta = min(beta, value)
             if alpha >= beta:
-                break  # Coupure bêta
+                break
         return value
 
-    value = math.inf
-    for hole in moves:
-        value = min(value, alpha_beta(_child(state, hole), depth - 1, alpha, beta, root_player, _counter))
-        beta = min(beta, value)
-        if alpha >= beta:
-            break  # Coupure alpha
-    return value
+
+def alpha_beta(state, depth, alpha, beta, root_player):
+    """Return the value for root_player, including real terminal outcomes."""
+    return _Search().run(state, depth, alpha, beta, root_player)
 
 
-def best_move(state, depth=100) -> Tuple[Optional[int], int]:
-    """Return the best move and node count using alpha-beta search.
-
-    Returns:
-        tuple[Optional[int], int]: Best hole index and number of nodes explored.
-    """
-    counter = [1]  # nœud racine (compté comme dans Minimax)
-
+def best_move(state, depth=5):
+    """Return (move, nodes), with counters isolated for each search."""
+    if type(depth) is not int or depth < 1:
+        raise ValueError("La profondeur doit être un entier positif.")
+    search = _Search()
+    search.nodes = 1
+    if state.is_game_over():
+        return None, search.nodes
     root_player = state.current_player
-    best_score, best_mv = -math.inf, None
-    alpha = -math.inf
-
-    for hole in Rules.get_valid_moves(state.board, root_player):
-        score = alpha_beta(_child(state, hole), depth - 1, alpha, math.inf, root_player, counter)
-        if best_mv is None or score > best_score:
+    best_score, best_mv, alpha = -math.inf, None, -math.inf
+    for hole in state.get_valid_moves():
+        child = state.copy()
+        child.play_move(hole)
+        score = search.run(child, depth - 1, alpha, math.inf, root_player)
+        immediate_win = (score == best_score and child.is_game_over()
+                         and child.get_winner() == root_player)
+        if score > best_score or immediate_win:
             best_score, best_mv = score, hole
         alpha = max(alpha, best_score)
-
-    return best_mv, counter[0]
+    return best_mv, search.nodes
