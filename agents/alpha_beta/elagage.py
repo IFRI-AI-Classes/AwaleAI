@@ -22,8 +22,6 @@ from engine.rules import Rules
 from engine.game import Game
 from agents.heuristic.heuristic import heuristic
 
-_nodes_counter: int = 0
-
 
 def _is_terminal(state) -> bool:
     """Same terminal test as Minimax.is_terminal: no legal move left."""
@@ -41,7 +39,7 @@ def _child(state, hole):
     return child
 
 
-def alpha_beta(state, depth, alpha, beta, root_player) -> float:
+def alpha_beta(state, depth, alpha, beta, root_player, _counter: Optional[list[int]] = None) -> float:
     """Run minimax search with alpha-beta pruning.
 
     Args:
@@ -51,14 +49,16 @@ def alpha_beta(state, depth, alpha, beta, root_player) -> float:
         beta: Best value already guaranteed to MIN (opponent).
         root_player: Player whose perspective is maximized (same role as
             ``root_player`` in Minimax.minimax).
+        _counter: Optional single-element list used to count explored nodes
+            without shared mutable global state.
 
     Returns:
         float: Heuristic value of the state from root_player's perspective.
     """
-    global _nodes_counter
-    _nodes_counter += 1
+    if _counter is not None:
+        _counter[0] += 1
 
-    if depth == 0 or _is_terminal(state):
+    if depth <= 0 or _is_terminal(state):
         return heuristic.evaluate(state, root_player)
 
     moves = Rules.get_valid_moves(state.board, state.current_player)
@@ -66,7 +66,7 @@ def alpha_beta(state, depth, alpha, beta, root_player) -> float:
     if state.current_player == root_player:
         value = -math.inf
         for hole in moves:
-            value = max(value, alpha_beta(_child(state, hole), depth - 1, alpha, beta, root_player))
+            value = max(value, alpha_beta(_child(state, hole), depth - 1, alpha, beta, root_player, _counter))
             alpha = max(alpha, value)
             if alpha >= beta:
                 break  # Coupure bêta
@@ -74,7 +74,7 @@ def alpha_beta(state, depth, alpha, beta, root_player) -> float:
 
     value = math.inf
     for hole in moves:
-        value = min(value, alpha_beta(_child(state, hole), depth - 1, alpha, beta, root_player))
+        value = min(value, alpha_beta(_child(state, hole), depth - 1, alpha, beta, root_player, _counter))
         beta = min(beta, value)
         if alpha >= beta:
             break  # Coupure alpha
@@ -87,17 +87,16 @@ def best_move(state, depth=100) -> Tuple[Optional[int], int]:
     Returns:
         tuple[Optional[int], int]: Best hole index and number of nodes explored.
     """
-    global _nodes_counter
-    _nodes_counter = 1  # nœud racine (compté comme dans Minimax)
+    counter = [1]  # nœud racine (compté comme dans Minimax)
 
     root_player = state.current_player
     best_score, best_mv = -math.inf, None
     alpha = -math.inf
 
     for hole in Rules.get_valid_moves(state.board, root_player):
-        score = alpha_beta(_child(state, hole), depth - 1, alpha, math.inf, root_player)
-        if score > best_score:
+        score = alpha_beta(_child(state, hole), depth - 1, alpha, math.inf, root_player, counter)
+        if best_mv is None or score > best_score:
             best_score, best_mv = score, hole
         alpha = max(alpha, best_score)
 
-    return best_mv, _nodes_counter
+    return best_mv, counter[0]

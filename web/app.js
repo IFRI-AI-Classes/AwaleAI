@@ -27,7 +27,7 @@ const AGENT_DEFAULT_DEPTH = {
 
 class AwaleGame {
     constructor() {
-        this.apiBaseUrl = window.location.hostname === 'localhost'
+        this.apiBaseUrl = ['localhost', '127.0.0.1'].includes(window.location.hostname)
             ? 'http://localhost:8000'
             : 'https://awale-ai-backend.onrender.com';
         this.gameState = null;
@@ -877,8 +877,8 @@ class AwaleGame {
             this.setStatus(`Tour de ${currentP.name}`, currentP.type === 'ai' ? 'ai' : 'playing');
             this.showToast('Partie démarrée — bonne chance !', 'success', 2500);
 
-            // Auto-play IA si les deux sont IA
-            if (this.players.player1.type === 'ai' && this.players.player2.type === 'ai') {
+            // Auto-play IA si c'est au tour d'une IA de commencer
+            if (currentP.type === 'ai') {
                 setTimeout(() => this.playAI(), 800);
             }
 
@@ -905,7 +905,7 @@ class AwaleGame {
         const currentPlayer    = this.players[currentPlayerKey];
 
         if (currentPlayer.type === 'ai') {
-            this.showToast(`C'est au tour de l'IA (${currentPlayer.name}). Cliquez sur "IA joue".`, 'info', 2500);
+            this.showToast(`C'est au tour de l'IA (${currentPlayer.name}).`, 'info', 2500);
             return;
         }
 

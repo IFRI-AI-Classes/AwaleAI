@@ -114,6 +114,13 @@ def choose_move_by_agent(game, agent: str, depth: Optional[int] = None):
             f"Agents disponibles : {list(AGENTS.keys())}"
         )
 
+    allowed_depths = AGENTS[agent]["depths"]
+    if depth is not None and allowed_depths is not None and depth not in allowed_depths:
+        raise ValueError(
+            f"Profondeur invalide ({depth}) pour '{agent}'. "
+            f"Profondeurs autorisées : {allowed_depths}"
+        )
+
     if agent == "random":
         return random_move(game), None
 

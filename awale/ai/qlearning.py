@@ -381,10 +381,10 @@ def evaluate_agent(agent: QLearningAgent, n_eval: int = 100) -> float:
         return random_move(g)
 
     def opp_ab2(g):
-        return alpha_beta_move(g, depth=2)
+        return alpha_beta_move(g, depth=2)[0]
 
     def opp_ab3(g):
-        return alpha_beta_move(g, depth=3)
+        return alpha_beta_move(g, depth=3)[0]
 
     half = n_eval // 2
     quarter = n_eval // 4
@@ -548,7 +548,7 @@ def run_curriculum(agent: Optional[QLearningAgent] = None) -> QLearningAgent:
         eps_d = min(1.0, agent.epsilon + EPSILON_BUMP)
 
         def _make_opp(d: int):
-            return lambda g: alpha_beta_move(g, depth=d)
+            return lambda g: alpha_beta_move(g, depth=d)[0]
 
         _train_phase(
             agent,

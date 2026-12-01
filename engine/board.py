@@ -1,6 +1,3 @@
-import copy
-
-
 class Board:
     """Represent the Awalé board state."""
 
@@ -8,13 +5,13 @@ class Board:
         self.holes = [4] * 12
 
     def copy(self):
-        """Return a deep copy of the board.
+        """Return an independent copy of the board.
 
         Returns:
             Board: Independent board instance with the same hole values.
         """
         new_board = Board()
-        new_board.holes = copy.deepcopy(self.holes)
+        new_board.holes = self.holes[:]
         return new_board
 
     def display(self):

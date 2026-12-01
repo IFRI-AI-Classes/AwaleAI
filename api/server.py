@@ -168,7 +168,7 @@ class AIMoveRequest(BaseModel):
     player: str
     agent: str
     depth: Optional[int] = None
-    board: list[int]
+    board: Optional[list[int]] = None
 
 
 # Endpoints
@@ -278,6 +278,13 @@ def ai_move(req: AIMoveRequest):
     if _game.is_game_over():
         raise HTTPException(status_code=400, detail="La partie est terminée.")
 
+    expected_player = "player1" if _game.current_player == 1 else "player2"
+    if req.player != expected_player:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Ce n'est pas le tour de {req.player}. C'est le tour de {expected_player}.",
+        )
+
     agent = req.agent.lower()
 
     if agent not in AGENTS:
@@ -286,10 +293,24 @@ def ai_move(req: AIMoveRequest):
             detail=f"Agent inconnu : '{req.agent}'. Agents disponibles : {list(AGENTS.keys())}",
         )
 
-    depth_used = req.depth
+    allowed_depths = AGENTS[agent]["depths"]
+    if allowed_depths is None:
+        depth_used = None
+    elif req.depth is None:
+        depth_used = 2 if agent == "minimax" else 5
+    elif req.depth not in allowed_depths:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Profondeur invalide ({req.depth}) pour '{agent}'. Profondeurs autorisées : {allowed_depths}",
+        )
+    else:
+        depth_used = req.depth
 
     start_time = time.time()
-    hole, nodes_explored = difficulty.choose_move_by_agent(_game, agent, depth_used)
+    try:
+        hole, nodes_explored = difficulty.choose_move_by_agent(_game, agent, depth_used)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     elapsed_ms = round((time.time() - start_time) * 1000, 1)
 
     if hole is None:

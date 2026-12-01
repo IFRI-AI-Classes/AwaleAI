@@ -1,5 +1,6 @@
 import random
 from agents.heuristic.heuristic import heuristic
+from engine.rules import Rules
 
 
 class SearchState:
@@ -59,7 +60,7 @@ class Minimax:
         """
         self._nodes += 1
 
-        if depth == 0 or self.is_terminal(state):
+        if depth <= 0 or self.is_terminal(state):
             return self.evaluate(state, root_player), None
 
         moves = self._shuffled_moves(self.legal_moves(state))
@@ -92,15 +93,12 @@ class Minimax:
         Returns:
             list: Legal move indices.
         """
-        from engine.rules import Rules
-        import copy
-
         class FakeBoard:
             def __init__(self, holes):
                 self.holes = holes
 
             def copy(self):
-                return FakeBoard(copy.deepcopy(self.holes))
+                return FakeBoard(self.holes[:])
 
         return Rules.get_valid_moves(FakeBoard(state.holes), state.player)
 
