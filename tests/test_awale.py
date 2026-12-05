@@ -116,12 +116,10 @@ class TestAgents(unittest.TestCase):
 
     def test_zero_depth_does_not_hang(self):
         game = Game()
-        mv_ab, nodes_ab = alpha_beta_move(game, depth=0)
-        self.assertIn(mv_ab, Rules.get_valid_moves(game.board, game.current_player))
-        self.assertEqual(nodes_ab, 7)  # 1 root + 6 depth-0 children
-
-        mv_mm, _ = Minimax(depth=0).choose_move(game.board, 1, 0, 0)
-        self.assertIsNone(mv_mm)
+        with self.assertRaises(ValueError):
+            alpha_beta_move(game, depth=0)
+        with self.assertRaises(ValueError):
+            Minimax(depth=0)
 
     def test_difficulty_validation(self):
         game = Game()
