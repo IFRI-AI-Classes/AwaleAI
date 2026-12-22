@@ -208,7 +208,8 @@ body {
 .field-help { margin-top: 3px; }
 
 .player-setup input:disabled,
-.player-setup select:disabled {
+.player-setup select:disabled,
+#game-seed:disabled {
   background-color: #eeeee6;
   color: #626d65;
   cursor: not-allowed;
@@ -257,6 +258,82 @@ body {
   font-size: 0.85rem;
   line-height: 1.5;
   margin-bottom: 18px;
+}
+
+.modal-seed {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  margin: -10px 0 18px;
+}
+
+.seed-config {
+  background: var(--surface-soft);
+  padding: 16px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+
+.seed-config-row {
+  margin-bottom: 0;
+}
+
+.seed-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.seed-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #d7dbcf;
+  border-radius: 9px;
+  font-size: 0.9rem;
+  background: var(--surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.seed-input:focus {
+  outline: none;
+  border-color: var(--forest);
+  box-shadow: 0 0 0 3px rgba(35, 76, 62, 0.12);
+}
+
+.seed-input::placeholder { color: #7f857c; }
+.seed-input:hover { border-color: #a7b4a5; }
+
+.btn-seed-clear,
+.btn-seed-reuse {
+  padding: 10px 14px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.seed-active-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.seed-active-label {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.seed-active-label strong {
+  color: var(--forest-dark);
 }
 
 /* Le bloc IA est masqué par défaut, JS le rend visible si type = "ai" */
@@ -1342,9 +1419,16 @@ select:hover,
     min-width: 0;
   }
 
-  .player-name-input {
+  .player-name-input,
+  .seed-input {
     width: 100%;
     min-width: 0;
+  }
+
+  .seed-input-row,
+  .seed-active-row {
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .toast-zone {
@@ -1376,6 +1460,7 @@ select:hover,
 
 @media (max-width: 768px), (pointer: coarse) {
   .player-name-input,
+  .seed-input,
   .player-setup select {
     font-size: 16px;
     min-height: 44px;

@@ -4,23 +4,29 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-function setup() {
+function setup(extraInputs = {}) {
     const timers = [];
     const inputs = {
         'player1-name': 'IA', 'player2-name': 'Humain',
         'player1-type': 'ai', 'player2-type': 'human',
         'player1-agent': 'minimax', 'player2-agent': 'minimax',
         'player1-depth': '2', 'player2-depth': '2',
+        'game-seed': '',
+        ...extraInputs,
     };
     const context = vm.createContext({
         AbortController, console, confirm: () => true,
         setTimeout: fn => timers.push(fn),
         document: {
             addEventListener() {}, querySelector: () => null,
-            getElementById: id => ({ value: inputs[id] }),
+            getElementById: id => ({ value: inputs[id] ?? '' }),
         },
     });
-    vm.runInContext(fs.readFileSync(path.join(__dirname, '../web/app.js'), 'utf8') + '\nglobalThis.GameClass = AwaleGame;', context);
+    vm.runInContext(
+        fs.readFileSync(path.join(__dirname, '../web/app.js'), 'utf8')
+            + '\nglobalThis.GameClass = AwaleGame;\nglobalThis.END_REASONS = END_REASONS;',
+        context
+    );
     const game = Object.create(context.GameClass.prototype);
     Object.assign(game, {
         _generation: 0, _abortController: new AbortController(), _busy: false,
@@ -377,4 +383,40 @@ test('AI resumes after conflict refresh and its scheduled turn expires on stop',
         timers.forEach(fn => fn());
         assert.equal(plays, stop ? 0 : 1);
     }
+});
+
+test('start omits empty seed and sends numeric seed when provided', async () => {
+    const payloads = [];
+    for (const seedValue of ['', '0', '123456']) {
+        const {context, game} = setup({'game-seed': seedValue});
+        const state = {...game.gameState, game_id: '19f64771-4989-4672-9bc1-76a27ac437a8', version: 0, seed: 42};
+        game.gameState = null;
+        context.fetch = async (_, options) => {
+            payloads.push(JSON.parse(options.body));
+            return {ok: true, json: async () => state};
+        };
+        await game.startGame();
+    }
+    assert.equal('seed' in payloads[0], false);
+    assert.equal(payloads[1].seed, 0);
+    assert.equal(payloads[2].seed, 123456);
+});
+
+test('start rejects invalid seed without calling fetch or clobbering active game', async () => {
+    for (const bad of ['abc', '-1', '9999999999', '12.5']) {
+        const {context, game} = setup({'game-seed': bad});
+        const before = game.gameState;
+        let called = false;
+        context.fetch = async () => { called = true; };
+        await game.startGame();
+        assert.equal(called, false, `expected no fetch for seed=${bad}`);
+        assert.equal(game.gameState, before);
+    }
+});
+
+test('end reasons describe triple repetition by score and draw on limit', () => {
+    const {context} = setup();
+    assert.match(context.END_REASONS.repetition, /trois fois/i);
+    assert.match(context.END_REASONS.repetition, /score/i);
+    assert.match(context.END_REASONS.limite, /nulle/i);
 });

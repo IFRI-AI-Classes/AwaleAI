@@ -545,9 +545,9 @@ def run_curriculum(agent: Optional[QLearningAgent] = None) -> QLearningAgent:
 
     Phases
     ------
-    1. vs Random            : 1 000 parties
-    2. vs Alpha-Beta d=1-5  :   500 parties × 5 profondeurs
-    3. Self-Play            : 1 000 parties
+    1. vs Random            : 10 000 parties
+    2. vs Alpha-Beta d=1-5  : 50 000 parties × 5 profondeurs
+    3. Self-Play            : 10 000 parties
 
     À chaque changement de phase, epsilon remonte de EPSILON_BUMP (0.15).
     Évaluation "Champion" après chaque phase.

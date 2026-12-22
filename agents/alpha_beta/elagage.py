@@ -2,6 +2,7 @@
 import math
 
 from agents.heuristic.heuristic import WIN_SCORE, heuristic
+from agents.rng import resolve_rng
 
 
 def evaluate(state, player):
@@ -38,17 +39,20 @@ def alpha_beta(state, depth, alpha, beta, root_player):
     return _Search().run(state, depth, alpha, beta, root_player)
 
 
-def best_move(state, depth=5):
+def best_move(state, depth=5, *, rng=None, seed=None):
     """Return (move, nodes), with counters isolated for each search."""
     if type(depth) is not int or depth < 1:
         raise ValueError("La profondeur doit être un entier positif.")
+    search_rng = resolve_rng(rng=rng, seed=seed)
     search = _Search()
     search.nodes = 1
     if state.is_game_over():
         return None, search.nodes
     root_player = state.current_player
     best_score, best_mv, alpha = -math.inf, None, -math.inf
-    for hole in state.get_valid_moves():
+    moves = list(state.get_valid_moves())
+    search_rng.shuffle(moves)
+    for hole in moves:
         child = state.copy()
         child.play_move(hole)
         score = search.run(child, depth - 1, alpha, math.inf, root_player)

@@ -68,13 +68,13 @@ class SessionTests(unittest.TestCase):
             with connection:
                 yield connection
 
-    def fixture(self, game):
+    def fixture(self, game, seed=None):
         key = str(uuid4())
-        game._history = {game.position_key()}
+        game._history = {game.position_key(): 1}
         self.store.create(key, game, {
             'player1': {'name': 'A', 'type': 'human'},
             'player2': {'name': 'B', 'type': 'human'},
-        }, server.SESSION_TTL, server.MAX_SESSIONS)
+        }, server.SESSION_TTL, server.MAX_SESSIONS, seed=seed)
         return self.client.get('/api/game/' + key).json()
 
     def test_creation_and_every_human_move_are_persisted(self):
@@ -157,10 +157,11 @@ print(json.dumps(response.json()))
         game.score_p1 = game.score_p2 = 23
         state = self.fixture(game)
         expected = game.copy()
-        expected._history = {expected.position_key()}
+        expected._history = {expected.position_key(): 1}
         while not expected.is_game_over():
             expected.play_move(expected.get_valid_moves()[0])
         self.assertEqual(expected.end_reason(), 'repetition')
+        self.assertEqual(expected._history[game.position_key()], 3)
         for step in range(expected.plies):
             if step == expected.plies // 2:
                 self.app = server.create_app(self.path)
@@ -176,6 +177,25 @@ print(json.dumps(response.json()))
         self.assertIsNone(state['winner'])
         self.assertEqual(self.move(dict(state, valid_moves=[0])).status_code, 400)
 
+    def test_triple_repetition_winner_persists_across_restart(self):
+        game = Game()
+        game.board.holes = [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0]
+        game.score_p1, game.score_p2 = 24, 22
+        state = self.fixture(game)
+        expected = game.copy()
+        expected._history = {expected.position_key(): 1}
+        while not expected.is_game_over():
+            expected.play_move(expected.get_valid_moves()[0])
+        for step in range(expected.plies):
+            if step == expected.plies // 2:
+                self.app = server.create_app(self.path)
+                self.client = TestClient(self.app)
+            state = self.move(state).json()
+        self.assertTrue(state['game_over'])
+        self.assertEqual(state['end_reason'], 'repetition')
+        self.assertEqual(state['scores'], {'player1': 24, 'player2': 22})
+        self.assertEqual(state['winner'], 'player1')
+
     def test_limit_and_winning_capture_are_restored(self):
         games = [Game(max_plies=1), Game()]
         games[1].board.holes = [0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0]
@@ -186,10 +206,11 @@ print(json.dumps(response.json()))
                 response = self.move(state)
                 self.assertEqual(response.status_code, 200)
                 result = response.json()
-                restored = SQLiteSessionStore(self.path).load(state['game_id']).game
+                restored_session = SQLiteSessionStore(self.path).load(state['game_id'])
+                restored = restored_session.game
                 self.assertEqual(restored.end_reason(), reason)
                 self.assertEqual(restored.max_plies, game.max_plies)
-                self.assertEqual(server._game_to_state(restored, state['game_id']), result)
+                self.assertEqual(server._game_to_state(restored, state['game_id'], restored_session.seed), result)
                 self.assertEqual(sum(restored.board.holes) + restored.score_p1 + restored.score_p2, 48)
 
     def test_blockade_preserves_raw_scores_and_remaining_seeds(self):
@@ -235,7 +256,7 @@ print(json.dumps(response.json()))
         state = self.start(ai=True)
         second = TestClient(server.create_app(self.path))
         barrier = Barrier(2)
-        def choose(game, agent, depth):
+        def choose(game, agent, depth, **_):
             barrier.wait(timeout=5)
             return game.get_valid_moves()[0], None
         payload = {'game_id': state['game_id'], 'version': 0, 'player': 'player1', 'agent': 'random'}
@@ -249,7 +270,7 @@ print(json.dumps(response.json()))
     def test_ai_search_does_not_hold_the_database_write_lock(self):
         state = self.start(ai=True)
         started, release = Event(), Event()
-        def choose(game, agent, depth):
+        def choose(game, agent, depth, **_):
             started.set()
             if not release.wait(timeout=10):
                 raise AssertionError('AI search was not released')
@@ -368,7 +389,7 @@ print(json.dumps(response.json()))
             response = self.move(state, client, pit_index=hole)
             self.assertEqual(response.status_code, 200)
             state = response.json()
-            self.assertEqual(state, server._game_to_state(expected, state['game_id']))
+            self.assertEqual(state, server._game_to_state(expected, state['game_id'], state['seed']))
         return state
 
     def test_two_http_clients_keep_boards_scores_players_and_histories_independent(self):
@@ -493,7 +514,7 @@ print(json.dumps(response.json()))
             restored = restarted.load(state['game_id'])
             self.assertEqual(restored.players['player1'], {'name': name, 'type': 'ai', 'agent': agent, 'depth': depth})
             self.assertEqual(restored.moves, self.store.load(state['game_id']).moves)
-            self.assertEqual(server._game_to_state(restored.game, state['game_id']), state)
+            self.assertEqual(server._game_to_state(restored.game, state['game_id'], restored.seed), state)
 
     def test_two_processes_racing_the_same_version_commit_exactly_one_move(self):
         state = self.start()
@@ -595,6 +616,9 @@ print(json.dumps({'status': response.status_code, 'body': response.json()}), flu
     def test_legacy_schema_one_snapshot_without_move_list_still_loads(self):
         state = self.start()
         payload = json.loads(self.row(state['game_id'])['state'])
+        payload['schema_version'] = 1
+        payload.pop('seed', None)
+        payload['game']['history'] = [entry[:4] for entry in payload['game']['history']]
         del payload['moves']
         for player in payload['players'].values():
             player.pop('agent', None)
@@ -602,7 +626,36 @@ print(json.dumps({'status': response.status_code, 'body': response.json()}), flu
         with self.connection() as connection:
             connection.execute('UPDATE sessions SET state = ? WHERE game_id = ?',
                                (json.dumps(payload), state['game_id']))
-        self.assertEqual(self.client.get('/api/game/' + state['game_id']).json(), state)
-        self.assertEqual(self.move(state).status_code, 200)
-        self.assertEqual(len(self.store.load(state['game_id']).moves), 1)
+        expected = dict(state, seed=None)
+        self.assertEqual(self.client.get('/api/game/' + state['game_id']).json(), expected)
+        self.assertEqual(self.move(expected).status_code, 200)
+        saved = self.store.load(state['game_id'])
+        self.assertEqual(len(saved.moves), 1)
+        self.assertEqual(saved.game._history[saved.game.position_key()], 1)
+
+    def test_seed_persists_and_reproduces_concurrent_games(self):
+        def start_and_play(_):
+            client = TestClient(server.create_app(self.path))
+            state = client.post('/api/game/start', json={
+                'player1': {'name': 'A', 'type': 'ai', 'agent': 'random'},
+                'player2': {'name': 'B', 'type': 'ai', 'agent': 'minimax', 'depth': 1},
+                'seed': 314159,
+            }).json()
+            moves = []
+            for _ in range(6):
+                agent = 'random' if state['current_player'] == 'player1' else 'minimax'
+                resp = client.post('/api/game/ai-move', json={
+                    'game_id': state['game_id'], 'version': state['version'],
+                    'player': state['current_player'], 'agent': agent, 'depth': 1,
+                })
+                self.assertEqual(resp.status_code, 200)
+                data = resp.json()
+                moves.append(data['telemetry']['pit_played'])
+                state = data['game_state']
+                self.assertEqual(state['seed'], 314159)
+            return moves, state['board']
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            results = list(pool.map(start_and_play, range(4)))
+        self.assertEqual(len(set((tuple(m), tuple(b)) for m, b in results)), 1)
 

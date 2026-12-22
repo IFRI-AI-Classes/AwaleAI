@@ -11,6 +11,9 @@ from agents.alpha_beta.elagage import alpha_beta, best_move
 from agents.difficulty import choose_move_by_agent
 from agents.heuristic.heuristic import WIN_SCORE, heuristic
 from agents.minimax.minimax import Minimax
+from agents.random.random_agent import random_move
+from agents.rng import MAX_SEED, resolve_rng
+from engine.random_agent.agent import RandomAgent
 from awale.ai.qlearning import QLearningAgent, encode_state, run_episode, run_selfplay_episode, evaluate_agent
 from engine.game import Game
 from tests.test_engine import position
@@ -67,9 +70,82 @@ class SearchTests(unittest.TestCase):
 
     def test_parallel_searches_have_independent_node_counts(self):
         game = Game()
-        expected = best_move(game, 3)
+        expected = best_move(game, 3, seed=123)
         with ThreadPoolExecutor(max_workers=4) as pool:
-            self.assertEqual(list(pool.map(lambda _: best_move(game, 3), range(8))), [expected] * 8)
+            self.assertEqual(
+                list(pool.map(lambda _: best_move(game, 3, seed=123), range(8))),
+                [expected] * 8,
+            )
+
+    def test_minimax_and_alphabeta_pick_identical_move_for_same_seed(self):
+        rng = random.Random(7)
+        for _ in range(15):
+            game = Game()
+            for _ in range(rng.randint(0, 30)):
+                if game.is_game_over():
+                    break
+                game.play_move(rng.choice(game.get_valid_moves()))
+            if game.is_game_over():
+                continue
+            for depth in (1, 2, 3):
+                for seed in (0, 42, 9999):
+                    random.seed(1)
+                    mm_move, _ = Minimax(depth, seed=seed).choose_move(
+                        game.board, game.current_player, game.score_p1, game.score_p2, game=game
+                    )
+                    random.seed(987654)
+                    ab_move, _ = best_move(game, depth, seed=seed)
+                    self.assertEqual(mm_move, ab_move)
+
+    def test_tie_breaking_varies_across_seeds_for_both_agents(self):
+        # Holes 0 and 2 both yield diff=0, mobility=2-1, opp_seeds=4 (score 3.4).
+        game = position([1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 4, 0], (0, 0), 1)
+        mm_moves = {
+            Minimax(1, seed=seed).choose_move(game.board, 1, game=game)[0]
+            for seed in range(30)
+        }
+        ab_moves = {best_move(game, 1, seed=seed)[0] for seed in range(30)}
+        self.assertEqual(mm_moves, {0, 2})
+        self.assertEqual(mm_moves, ab_moves)
+
+    def test_random_agents_are_reproducible_without_touching_global_rng(self):
+        game = Game()
+        random.seed(2026)
+        global_before = random.getstate()
+        seq_fn_a = [random_move(game, seed=s) for s in range(10)]
+        seq_cls_a = [RandomAgent(1, seed=s).choose_move(game) for s in range(10)]
+        self.assertEqual(random.getstate(), global_before)
+        seq_fn_b = [random_move(game, seed=s) for s in range(10)]
+        seq_cls_b = [RandomAgent(1, seed=s).choose_move(game) for s in range(10)]
+        self.assertEqual(seq_fn_a, seq_fn_b)
+        self.assertEqual(seq_cls_a, seq_cls_b)
+
+    def test_invalid_seeds_and_conflicting_rng_are_rejected(self):
+        game = Game()
+        for bad in (-1, True, 1.5, '42', MAX_SEED + 1):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    resolve_rng(seed=bad)
+                with self.assertRaises(ValueError):
+                    best_move(game, 1, seed=bad)
+                with self.assertRaises(ValueError):
+                    Minimax(1, seed=bad)
+                with self.assertRaises(ValueError):
+                    random_move(game, seed=bad)
+                with self.assertRaises(ValueError):
+                    choose_move_by_agent(game, 'alphabeta', 1, seed=bad)
+        with self.assertRaises(ValueError):
+            resolve_rng(rng=random.Random(1), seed=1)
+
+    def test_heuristic_reflects_triple_repetition_score_winner(self):
+        for scores, expected_p1 in (((22, 19), WIN_SCORE), ((19, 22), -WIN_SCORE), ((20, 20), 0)):
+            with self.subTest(scores=scores):
+                game = position([1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0], scores)
+                while not game.is_game_over():
+                    game.play_move(game.get_valid_moves()[0])
+                self.assertEqual(game.end_reason(), 'repetition')
+                self.assertEqual(heuristic.evaluate(game, 1), expected_p1)
+                self.assertEqual(heuristic.evaluate(game, 2), -expected_p1)
 
     def test_depth_bounds_are_enforced(self):
         for agent, invalid in (('minimax', 9), ('alphabeta', 13)):

@@ -36,6 +36,7 @@
 
         <h2 class="modal-title" id="modal-title">Victoire !</h2>
         <p class="modal-reason" id="modal-reason"></p>
+        <p class="modal-seed" id="modal-seed" hidden></p>
 
         <!-- Bandeau vainqueur -->
         <div class="modal-winner-row">
@@ -253,6 +254,36 @@
               </div>
             </div>
 
+            <div class="seed-config">
+              <div class="config-row seed-config-row">
+                <label for="game-seed">
+                  <i class="fa-solid fa-seedling"></i> Graine (reproductibilité)
+                </label>
+                <div class="seed-input-row">
+                  <input
+                    type="text"
+                    id="game-seed"
+                    class="seed-input"
+                    inputmode="numeric"
+                    maxlength="10"
+                    placeholder="Aléatoire si vide (0 à 2147483647)"
+                    autocomplete="off"
+                    aria-describedby="game-seed-help"
+                  />
+                  <button type="button" class="btn btn-secondary btn-seed-clear" id="btn-seed-clear">
+                    Aléatoire
+                  </button>
+                </div>
+                <p class="field-help" id="game-seed-help">Laissez vide pour tirer une graine aléatoire. Réutilisez la même graine pour rejouer exactement les mêmes tirages IA.</p>
+              </div>
+              <div class="seed-active-row" id="active-seed-row" hidden>
+                <span class="seed-active-label">Graine active : <strong id="active-seed-value"></strong></span>
+                <button type="button" class="btn btn-secondary btn-seed-reuse" id="btn-seed-reuse">
+                  Réutiliser
+                </button>
+              </div>
+            </div>
+
             <div class="buttons-container">
               <button class="btn btn-primary" id="btn-new-game">
                 <i class="fa-solid fa-play"></i> Nouvelle partie
@@ -335,7 +366,7 @@
               <summary>Règles du jeu</summary>
               <p>Le Joueur 1 joue sur la rangée inférieure et le Joueur 2 sur la rangée supérieure. Sélectionnez une case surlignée en doré : ses graines sont distribuées une à une dans le sens inverse des aiguilles d’une montre, en sautant la case de départ.</p>
               <p>Une capture permet de récupérer les 2 ou 3 graines d’une case adverse où se termine le semis, puis des cases précédentes qui en contiennent aussi 2 ou 3. Il faut nourrir l’adversaire si possible ; une capture qui viderait sa rangée est annulée.</p>
-              <p>Le premier à capturer 25 graines gagne. En cas de blocage, les graines restantes reviennent à l’adversaire du joueur qui ne peut plus jouer. Une répétition de position ou l'atteinte de la limite de coups entraîne un match nul.</p>
+              <p>Le premier à capturer 25 graines gagne. En cas de blocage, les graines restantes reviennent à l’adversaire du joueur qui ne peut plus jouer. Si la même position se répète trois fois, les graines restantes ne comptent pas et le score le plus élevé gagne (nul si égalité). La limite de 500 demi-coups entraîne un match nul.</p>
               <p>Commandes clavier : Tab pour choisir une case, flèches gauche et droite pour parcourir les coups possibles, Entrée ou Espace pour jouer.</p>
             </details>
           </div>

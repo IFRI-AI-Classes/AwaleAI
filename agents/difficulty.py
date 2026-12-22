@@ -5,6 +5,7 @@ from typing import Optional
 from agents.random.random_agent import random_move
 from agents.minimax.minimax import Minimax
 from agents.alpha_beta.elagage import best_move as alpha_beta_move
+from agents.rng import resolve_rng
 from awale.ai.qlearning import QLearningAgent
 
 _qlearning_agent: Optional[QLearningAgent] = None
@@ -64,12 +65,14 @@ def _get_qlearning_agent() -> QLearningAgent:
     return _qlearning_agent
 
 
-def choose_move(game, level: str) -> int:
+def choose_move(game, level: str, *, rng=None, seed=None) -> int:
     """Return the move selected by the configured difficulty level.
 
     Args:
         game: Current game state.
         level: Difficulty level name (from LEVELS).
+        rng: Optional isolated random.Random instance.
+        seed: Optional integer seed for reproducible selection.
 
     Returns:
         int: Selected hole index.
@@ -84,11 +87,13 @@ def choose_move(game, level: str) -> int:
         )
 
     config = LEVELS[level]
-    hole, _ = choose_move_by_agent(game, config["agent"], config["depth"])
+    hole, _ = choose_move_by_agent(
+        game, config["agent"], config["depth"], rng=rng, seed=seed
+    )
     return hole
 
 
-def choose_move_by_agent(game, agent: str, depth: Optional[int] = None):
+def choose_move_by_agent(game, agent: str, depth: Optional[int] = None, *, rng=None, seed=None):
     """Return the move selected by a specific agent at a given depth.
 
     This is the primary entry point when the caller specifies the agent and
@@ -100,6 +105,8 @@ def choose_move_by_agent(game, agent: str, depth: Optional[int] = None):
                "qlearning".
         depth: Search depth for tree-based agents. Ignored for random and
                qlearning.
+        rng: Optional isolated random.Random instance.
+        seed: Optional integer seed for reproducible selection.
 
     Returns:
         tuple[int, Optional[int]]: Selected hole index and nodes explored
@@ -115,14 +122,15 @@ def choose_move_by_agent(game, agent: str, depth: Optional[int] = None):
         )
 
     depth = effective_depth(agent, depth)
+    search_rng = resolve_rng(rng=rng, seed=seed)
     if game.is_game_over():
         return None, None
 
     if agent == "random":
-        return random_move(game), None
+        return random_move(game, rng=search_rng), None
 
     elif agent == "minimax":
-        minimax_agent = Minimax(depth=depth)
+        minimax_agent = Minimax(depth=depth, rng=search_rng)
         move, nodes = minimax_agent.choose_move(
             game.board,
             player=game.current_player,
@@ -133,7 +141,7 @@ def choose_move_by_agent(game, agent: str, depth: Optional[int] = None):
         return move, nodes
 
     elif agent == "alphabeta":
-        move, nodes = alpha_beta_move(game, depth=depth)
+        move, nodes = alpha_beta_move(game, depth=depth, rng=search_rng)
         return move, nodes
 
     elif agent == "qlearning":

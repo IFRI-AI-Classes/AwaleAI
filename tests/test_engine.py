@@ -78,12 +78,31 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(game.end_reason(), 'limite')
         self.assertIsNone(game.get_winner())
 
-    def test_repeated_position_is_a_draw(self):
+    def test_repeated_position_ends_only_on_third_occurrence(self):
         game = position([1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0], (23, 23))
+        start_key = game.position_key()
+        cycle_moves = 0
         while not game.is_game_over():
             self.assertTrue(game.play_move(game.get_valid_moves()[0]))
+            cycle_moves += 1
+            if game.position_key() == start_key and game._history[start_key] == 2:
+                self.assertFalse(game.is_game_over())
+                self.assertIsNone(game.end_reason())
+        self.assertEqual(game._history[start_key], 3)
+        self.assertGreater(cycle_moves, 0)
         self.assertEqual(game.end_reason(), 'repetition')
         self.assertIsNone(game.get_winner())
+
+    def test_triple_repetition_decides_winner_by_captured_score_only(self):
+        # Remaining board seeds (2) are ignored; only captured scores decide.
+        for scores, expected in (((22, 19), 1), ((18, 21), 2), ((20, 20), None)):
+            with self.subTest(scores=scores):
+                game = position([1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0], scores)
+                while not game.is_game_over():
+                    self.assertTrue(game.play_move(game.get_valid_moves()[0]))
+                self.assertEqual(game.end_reason(), 'repetition')
+                self.assertEqual(game.final_scores(), scores)
+                self.assertEqual(game.get_winner(), expected)
 
     def test_seed_conservation_and_copy_isolation_in_random_games(self):
         rng = random.Random(17)

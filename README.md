@@ -290,7 +290,7 @@ move, nodes = Minimax(depth=2).choose_move(
 - Le routeur transmet aussi `game=game` pour préserver l'historique et la limite de coups
 - Reçoit les **vrais scores courants** (`score1`, `score2`) pour une évaluation correcte
 - Vérifie que `player` correspond au joueur actif de `game`
-- Préfère une victoire immédiate à une victoire différée de même valeur ; départage les autres égalités par l'ordre mélangé des coups
+- Préfère une victoire immédiate à une victoire différée de même valeur ; mélange les coups uniquement à la racine (via `rng` ou `seed` optionnels) pour départager les autres égalités
 - Évaluation terminale via `heuristic.evaluate()`
 
 Retour : `(indice_absolu, nœuds)` ou `(None, 1)` si la partie est terminée. Créer une instance par recherche concurrente pour isoler le compteur.
@@ -302,11 +302,11 @@ Retour : `(indice_absolu, nœuds)` ou `(None, 1)` si la partie est terminée. Cr
 Alpha-Bêta utilise la formulation MAX/MIN avec le joueur racine comme perspective fixe.
 
 ```text
-best_move(game, depth=5) -> tuple[int | None, int]
+best_move(game, depth=5, *, rng=None, seed=None) -> tuple[int | None, int]
 # Retourne : (case jouée, nombre de nœuds explorés)
 ```
 
-Minimax et Alpha-Bêta partagent les règles, les fins de partie et l'évaluation de `agents/heuristic/heuristic.py`. À profondeur égale, leurs coups ont la même valeur ; Minimax mélange les coups, Alpha-Bêta parcourt les indices croissants. Les victoires immédiates priment en cas d'égalité. Le compteur Alpha-Bêta est propre à chaque recherche. Une partie terminée retourne `(None, 1)`.
+Minimax et Alpha-Bêta partagent les règles, les fins de partie et l'évaluation de `agents/heuristic/heuristic.py`. À profondeur et graine égales, ils choisissent le même coup : les deux mélangent uniquement les coups à la racine (sans perturber l'élagage dans les nœuds internes). Les victoires immédiates priment en cas d'égalité. Le compteur Alpha-Bêta est propre à chaque recherche. Une partie terminée retourne `(None, 1)`.
 
 L'élagage s'arrête lorsque `alpha >= beta`. Il n'y a pas de tri stratégique des coups, de table de transposition ni de budget de temps. La recherche choisit un coup optimal pour son horizon et son heuristique ; cela ne garantit pas le meilleur coup jusqu'à la fin de la partie.
 
@@ -400,6 +400,7 @@ uvicorn api.server:app --reload --port 8000
 ```json
 {
   "game_id": "123e4567-e89b-42d3-a456-426614174000",
+  "seed": 123456,
   "version": 0,
   "end_reason": null,
   "board": [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
@@ -414,10 +415,13 @@ uvicorn api.server:app --reload --port 8000
 
 **Payload `POST /api/game/start` :**
 
+Le champ `seed` (entier de `0` à `2147483647`) est facultatif ; s'il est omis, le serveur génère une graine aléatoire et la renvoie dans chaque état de partie pour permettre de reproduire les tirages IA.
+
 ```json
 {
   "player1": { "name": "Alice", "type": "human" },
-  "player2": { "name": "IA",    "type": "ai"    }
+  "player2": { "name": "IA",    "type": "ai"    },
+  "seed": 123456
 }
 ```
 
@@ -513,6 +517,7 @@ Chaque joueur est configurable indépendamment avant le lancement d'une partie :
 | **Nom du joueur** | Facultatif, 80 caractères maximum |
 | **Agent IA** | Aléatoire / Minimax / Alpha-Bêta / Q-Learning |
 | **Profondeur de recherche** | Valeur affichée en niveaux, masquée pour les agents sans recherche |
+| **Graine (reproductibilité)** | Champ entier facultatif (`0` à `2147483647`) permettant de rejouer exactement les mêmes tirages IA, avec affichage et bouton « Réutiliser » sur la graine active |
 
 L'interface choisit initialement Minimax 5 et Alpha-Bêta 6 lorsqu'on sélectionne ces agents. Ces valeurs sont envoyées explicitement à l'API ; elles diffèrent des valeurs du routeur lorsqu'aucune profondeur n'est fournie. Un demi-coup correspond au tour d'un joueur. Les options affichent « Niveau 8 » à « Niveau 1 » pour Minimax et « Niveau 12 » à « Niveau 1 » pour Alpha-Bêta, dans l'ordre décroissant. Une reconstruction du sélecteur pour le même agent conserve la sélection. Ces libellés et cet ordre ne changent ni les valeurs transmises ni leur interprétation algorithmique.
 
@@ -646,12 +651,13 @@ Ce code lance les 4 500 épisodes et écrit dans `models/experiment_seed_7/`. Le
 - La case de départ est sautée si le nombre de graines est > 11 (**règle Kroo**)
 - **Capture** : si la dernière case atteinte contient exactement 2 ou 3 graines dans le camp adverse, ces graines sont capturées ; la capture remonte les cases précédentes tant que la condition est remplie
 - **Règle de nourrissage** : un coup n'est valide que s'il ne laisse pas l'adversaire sans graines, sauf si aucun tel coup n'existe
-- **Fin de partie** : victoire à 25 graines, blocage, premier retour d'une position identique (plateau, scores et joueur actif) ou limite de demi-coups
-- Les répétitions et limites sont des nuls, même si un joueur mène au score
+- **Fin de partie** : victoire à 25 graines, blocage, triple répétition d'une même position (plateau, scores et joueur actif) ou limite de demi-coups
+- En cas de triple répétition, les graines restantes sur le plateau ne sont pas prises en compte et le joueur ayant capturé le plus de graines gagne (match nul uniquement si les scores sont égaux)
+- La limite de 500 demi-coups reste un match nul, même si un joueur mène au score
 - En cas de blocage, les graines restantes sur le plateau sont attribuées à l'adversaire du joueur bloqué
-- **Égalité** si les deux joueurs finissent avec exactement 24 graines
+- **Égalité** si les deux joueurs finissent avec exactement 24 graines (ou à égalité lors d'une triple répétition)
 
-Ces règles décrivent la variante locale. Le [document de référence](<Les règles d'Awale.md>) mentionne notamment un premier joueur tiré au sort et une répétition indéfinie ; le moteur applique les conventions explicites ci-dessus. L'abandon n'est pas une transition du moteur. La conformité à un règlement officiel externe n'a pas été certifiée.
+Ces règles décrivent la variante locale. Le [document de référence](<Les règles d'Awale.md>) mentionne notamment un premier joueur tiré au sort ; le moteur applique les conventions explicites ci-dessus. L'abandon n'est pas une transition du moteur. La conformité à un règlement officiel externe n'a pas été certifiée.
 
 ---
 

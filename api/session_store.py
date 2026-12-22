@@ -8,8 +8,10 @@ from pathlib import Path
 import sqlite3
 from threading import Lock
 import time
+from typing import Optional
 from weakref import WeakValueDictionary
 
+from agents.rng import validate_seed
 from engine.game import Game
 
 
@@ -37,6 +39,7 @@ class Session:
     game_id: str
     lock: object = field(default_factory=Lock, repr=False, compare=False)
     moves: list = field(default_factory=list)
+    seed: Optional[int] = None
 
 
 def _position(holes, score1, score2, player):
@@ -53,7 +56,8 @@ def _position(holes, score1, score2, player):
 def _encode(session):
     game = session.game
     return json.dumps({
-        "schema_version": 1,
+        "schema_version": 2,
+        "seed": session.seed,
         "players": session.players,
         "moves": session.moves,
         "game": {
@@ -63,7 +67,10 @@ def _encode(session):
             "current_player": game.current_player,
             "plies": game.plies,
             "max_plies": game.max_plies,
-            "history": sorted(game._history),
+            "history": [
+                [list(holes), score1, score2, player, count]
+                for (holes, score1, score2, player), count in sorted(game._history.items())
+            ],
             "repeated": game._repeated,
         },
     }, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
@@ -75,8 +82,12 @@ def _decode(row, lock):
         if (not isinstance(row["expires_at"], (int, float))
                 or not math.isfinite(row["expires_at"])):
             raise ValueError("Expiration persistée invalide.")
-        if type(payload["schema_version"]) is not int or payload["schema_version"] != 1:
+        schema_version = payload["schema_version"]
+        if type(schema_version) is not int or schema_version not in (1, 2):
             raise ValueError("Version de sauvegarde inconnue.")
+        seed = payload.get("seed")
+        if seed is not None:
+            validate_seed(seed)
         players = payload["players"]
         if not isinstance(players, dict) or set(players) != {"player1", "player2"}:
             raise ValueError("Joueurs persistés invalides.")
@@ -96,7 +107,25 @@ def _decode(row, lock):
                 or data["plies"] != row["version"] or type(data["repeated"]) is not bool
                 or not isinstance(data["history"], list) or not data["history"]):
             raise ValueError("Historique ou version persistés invalides.")
-        history = {_position(*position) for position in data["history"]}
+        history = {}
+        for item in data["history"]:
+            if not isinstance(item, list):
+                raise ValueError("Entrée d'historique persistée invalide.")
+            if schema_version == 1:
+                if len(item) != 4:
+                    raise ValueError("Entrée d'historique v1 invalide.")
+                key = _position(*item)
+                count = 1
+            else:
+                if len(item) != 5:
+                    raise ValueError("Entrée d'historique v2 invalide.")
+                key = _position(*item[:4])
+                count = item[4]
+                if type(count) is not int or count < 1:
+                    raise ValueError("Compteur d'historique persisté invalide.")
+            if key in history:
+                raise ValueError("Position dupliquée dans l'historique persisté.")
+            history[key] = count
         game = Game(max_plies=data["max_plies"])
         game.board.holes = data["holes"]
         game.score_p1, game.score_p2 = data["score_p1"], data["score_p2"]
@@ -117,7 +146,7 @@ def _decode(row, lock):
                     or type(move["pit_index"]) is not int or not 0 <= move["pit_index"] <= 11):
                 raise ValueError("Coup persisté invalide.")
             last_version = move["version"]
-        return Session(game, players, row["expires_at"], row["game_id"], lock, moves)
+        return Session(game, players, row["expires_at"], row["game_id"], lock, moves, seed=seed)
     except (IndexError, KeyError, TypeError, ValueError) as exc:
         raise StorageError("La sauvegarde de la partie est invalide.") from exc
 
@@ -191,8 +220,12 @@ class SQLiteSessionStore:
             if result.rowcount != 1:
                 raise VersionConflict()
 
-    def create(self, game_id, game, players, ttl, capacity):
-        session = Session(game, players, time.time() + ttl, str(game_id), self.lock_for(game_id))
+    def create(self, game_id, game, players, ttl, capacity, seed=None):
+        if seed is not None:
+            validate_seed(seed)
+        session = Session(
+            game, players, time.time() + ttl, str(game_id), self.lock_for(game_id), seed=seed
+        )
         with self._transaction() as connection:
             connection.execute("DELETE FROM sessions WHERE expires_at <= ?", (time.time(),))
             if connection.execute("SELECT COUNT(*) FROM sessions").fetchone()[0] >= capacity:

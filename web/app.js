@@ -32,11 +32,13 @@ const AGENT_HELP = {
     qlearning: 'Agent expérimental entraîné par essais. Son niveau de jeu reste variable.',
 };
 
+const MAX_SEED = 2147483647;
+
 const END_REASONS = {
     score: 'Le seuil de 25 graines capturées a été atteint.',
     blocage: 'Aucun coup légal : les graines restantes reviennent à l’adversaire du joueur qui ne peut plus jouer.',
-    repetition: 'La position se répète : la partie est déclarée nulle, même si les scores diffèrent.',
-    limite: 'La limite de coups a été atteinte : la partie est déclarée nulle.',
+    repetition: 'La même position s’est répétée trois fois : les graines restantes ne comptent pas et le score le plus élevé gagne.',
+    limite: 'La limite de 500 demi-coups a été atteinte : la partie est déclarée nulle.',
 };
 
 // Coordonnées relatives, pour conserver le rangement après redimensionnement.
@@ -121,11 +123,17 @@ class AwaleGame {
         this.btnStop            = document.getElementById('btn-stop');
         this.boardGuide         = document.getElementById('board-guide');
         this.setupNote          = document.getElementById('setup-note');
-        this.setupInputs        = document.querySelectorAll('.player-setup input, .player-setup select');
+        this.seedInput          = document.getElementById('game-seed');
+        this.btnSeedClear       = document.getElementById('btn-seed-clear');
+        this.activeSeedRow      = document.getElementById('active-seed-row');
+        this.activeSeedValue    = document.getElementById('active-seed-value');
+        this.btnSeedReuse       = document.getElementById('btn-seed-reuse');
+        this.setupInputs        = document.querySelectorAll('.player-setup input, .player-setup select, #game-seed, #btn-seed-clear');
 
         // Modale
         this.modalEnd           = document.getElementById('modal-end');
         this.modalTitle         = document.getElementById('modal-title');
+        this.modalSeed          = document.getElementById('modal-seed');
         this.modalWinner        = document.getElementById('modal-winner');
         this.modalIcon          = document.getElementById('modal-icon');
         this.modalSnameP1       = document.getElementById('modal-sname-p1');
@@ -230,6 +238,16 @@ class AwaleGame {
         document.getElementById('player2-depth').addEventListener('change', (e) => {
             this.players.player2.depth = e.target.value ? parseInt(e.target.value) : null;
             this.updatePlayerLabels();
+        });
+
+        this.btnSeedClear?.addEventListener('click', () => {
+            if (this.seedInput) this.seedInput.value = '';
+            this.seedInput?.focus();
+        });
+        this.btnSeedReuse?.addEventListener('click', () => {
+            if (this.gameState?.seed == null) return;
+            if (this.seedInput) this.seedInput.value = String(this.gameState.seed);
+            this.showToast(`Graine ${this.gameState.seed} sélectionnée pour la prochaine partie.`, 'info', 2500);
         });
     }
 
@@ -767,6 +785,15 @@ class AwaleGame {
         const winner = gs.winner;
         const isDraw = winner == null;
         document.getElementById('modal-reason').textContent = END_REASONS[gs.end_reason] || 'La partie est terminée.';
+        if (this.modalSeed) {
+            if (gs.seed != null) {
+                this.modalSeed.textContent = `Graine de la partie : ${gs.seed}`;
+                this.modalSeed.hidden = false;
+            } else {
+                this.modalSeed.textContent = '';
+                this.modalSeed.hidden = true;
+            }
+        }
 
         const s1 = gs.scores.player1;
         const s2 = gs.scores.player2;
@@ -880,6 +907,7 @@ class AwaleGame {
 
         // Vide l'état de jeu
         this.gameState = null;
+        this._updateActiveSeed(null);
 
         // Remet le plateau à 4 graines par case
         this.renderInitialBoard();
@@ -956,6 +984,28 @@ class AwaleGame {
         return false;
     }
 
+    _parseSeedInput() {
+        const raw = (document.getElementById('game-seed')?.value ?? '').trim();
+        if (raw === '') return { valid: true, seed: null };
+        if (!/^\d+$/.test(raw)) return { valid: false, seed: null };
+        const value = Number(raw);
+        if (!Number.isSafeInteger(value) || value < 0 || value > MAX_SEED) {
+            return { valid: false, seed: null };
+        }
+        return { valid: true, seed: value };
+    }
+
+    _updateActiveSeed(seed) {
+        if (!this.activeSeedRow || !this.activeSeedValue) return;
+        if (seed == null) {
+            this.activeSeedValue.textContent = '';
+            this.activeSeedRow.hidden = true;
+        } else {
+            this.activeSeedValue.textContent = String(seed);
+            this.activeSeedRow.hidden = false;
+        }
+    }
+
     async _refreshAfterConflict(generation, state) {
         try {
             const response = await fetch(`${this.apiBaseUrl}/api/game/${state.game_id}`, {
@@ -970,6 +1020,7 @@ class AwaleGame {
             }
 
             this.gameState = data;
+            this._updateActiveSeed(data.seed ?? null);
             this._turnCount = data.version;
             this._lastTelemetry = null;
             this.renderGameState();
@@ -992,6 +1043,13 @@ class AwaleGame {
     }
 
     async startGame() {
+        const parsedSeed = this._parseSeedInput();
+        if (!parsedSeed.valid) {
+            this.showToast(`Graine invalide : saisissez un entier entre 0 et ${MAX_SEED}, ou laissez vide.`, 'warning', 4500);
+            document.getElementById('game-seed')?.focus?.();
+            return;
+        }
+
         const previousGameId = this.gameState?.game_id;
         // Confirmation si partie en cours
         if (this.gameState && !this.gameState.game_over) {
@@ -1001,6 +1059,7 @@ class AwaleGame {
         this._cancelPending();
         const generation = this._generation;
         this.gameState = null;
+        this._updateActiveSeed(null);
         this._setBusy(true);
 
         const player1Name = document.getElementById('player1-name').value.trim() || 'Joueur 1';
@@ -1045,7 +1104,8 @@ class AwaleGame {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     player1: this.players.player1,
-                    player2: this.players.player2
+                    player2: this.players.player2,
+                    ...(parsedSeed.seed !== null ? { seed: parsedSeed.seed } : {})
                 })
             });
 
@@ -1067,6 +1127,7 @@ class AwaleGame {
                 return;
             }
             this.gameState = data;
+            this._updateActiveSeed(data.seed ?? null);
             this._lastTelemetry = null;         // reset analyse
             this.renderGameState();
             this._revealBoard();

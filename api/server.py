@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 from engine.game import Game
 from agents import difficulty
 from agents.difficulty import AGENTS
+from agents.rng import MAX_SEED, generate_seed, turn_rng
 from api.session_store import (
     SQLiteSessionStore, StorageError, SessionNotFound, VersionConflict, SessionCapacity,
 )
@@ -31,10 +32,11 @@ def _get_winner_key(game):
     return f"player{winner}" if winner is not None else None
 
 
-def _game_to_state(game, game_id=None):
+def _game_to_state(game, game_id=None, seed=None):
     s1, s2 = game.final_scores()
     return {
         "game_id": str(game_id) if game_id is not None else None,
+        "seed": seed,
         "version": game.plies,
         "board": list(game.board.holes),
         "scores": {"player1": s1, "player2": s2},
@@ -49,6 +51,7 @@ def _game_to_state(game, game_id=None):
 
 PlayerKey = Literal["player1", "player2"]
 Seed = Annotated[int, Field(strict=True, ge=0, le=48)]
+GameSeed = Annotated[int, Field(strict=True, ge=0, le=MAX_SEED)]
 
 
 class PlayerConfig(BaseModel):
@@ -61,6 +64,7 @@ class PlayerConfig(BaseModel):
 class StartRequest(BaseModel):
     player1: PlayerConfig
     player2: PlayerConfig
+    seed: Optional[GameSeed] = None
 
 
 class MoveRequest(BaseModel):
@@ -95,6 +99,7 @@ def _check_turn(session, req, player_type):
 @router.post("/api/game/start")
 def start_game(req: StartRequest, request: Request):
     key = str(uuid4())
+    seed = req.seed if req.seed is not None else generate_seed()
     players = {
         "player1": req.player1.model_dump(),
         "player2": req.player2.model_dump(),
@@ -106,9 +111,9 @@ def start_game(req: StartRequest, request: Request):
             except ValueError as exc:
                 raise HTTPException(status_code=400, detail=str(exc)) from exc
     session = request.app.state.session_store.create(
-        key, Game(), players, SESSION_TTL, MAX_SESSIONS,
+        key, Game(), players, SESSION_TTL, MAX_SESSIONS, seed=seed,
     )
-    return _game_to_state(session.game, key)
+    return _game_to_state(session.game, key, session.seed)
 
 
 @router.get("/api/game/{game_id}")
@@ -116,7 +121,7 @@ def get_game(game_id: UUID, request: Request):
     store = request.app.state.session_store
     with store.lock_for(game_id):
         session = store.load(game_id, ttl=SESSION_TTL)
-        return _game_to_state(session.game, game_id)
+        return _game_to_state(session.game, game_id, session.seed)
 
 
 @router.post("/api/game/move")
@@ -129,7 +134,7 @@ def human_move(req: MoveRequest, request: Request):
             raise HTTPException(status_code=400, detail="Coup invalide.")
         session.moves.append({"version": session.game.plies, "player": req.player, "pit_index": req.pit_index})
         store.save(req.game_id, session, expected_version=req.version, ttl=SESSION_TTL)
-        return _game_to_state(session.game, req.game_id)
+        return _game_to_state(session.game, req.game_id, session.seed)
 
 
 @router.get("/api/agents")
@@ -152,8 +157,9 @@ def ai_move(req: AIMoveRequest, request: Request):
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+        rng = turn_rng(session.seed, game.plies) if session.seed is not None else None
         start = time.perf_counter()
-        hole, nodes = difficulty.choose_move_by_agent(game, agent, depth)
+        hole, nodes = difficulty.choose_move_by_agent(game, agent, depth, rng=rng)
         elapsed_ms = round((time.perf_counter() - start) * 1000, 1)
         if not game.play_move(hole):
             raise HTTPException(status_code=500, detail="L'IA a renvoyé un coup invalide.")
@@ -161,7 +167,7 @@ def ai_move(req: AIMoveRequest, request: Request):
         session.moves.append({"version": game.plies, "player": req.player, "pit_index": hole})
         store.save(req.game_id, session, expected_version=req.version, ttl=SESSION_TTL)
         return {
-            "game_state": _game_to_state(game, req.game_id),
+            "game_state": _game_to_state(game, req.game_id, session.seed),
             "telemetry": {
                 "computation_time": elapsed_ms,
                 "depth": depth,

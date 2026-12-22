@@ -2,6 +2,9 @@ from engine.board import Board
 from engine.rules import Rules
 
 
+REPETITION_THRESHOLD = 3
+
+
 class Game:
     """Awalé state, with one source of truth for moves and game endings."""
 
@@ -14,7 +17,7 @@ class Game:
         self.current_player = 1
         self.plies = 0
         self.max_plies = max_plies
-        self._history = {self.position_key()}
+        self._history = {self.position_key(): 1}
         self._repeated = False
 
     def position_key(self):
@@ -42,7 +45,7 @@ class Game:
             return False
         if hole not in Rules.get_valid_moves(self.board, self.current_player):
             return False
-        self._history.add(self.position_key())
+        self._history.setdefault(self.position_key(), 1)
         self.board, captured = Rules.simulate_move(self.board, hole, self.current_player)
         if self.current_player == 1:
             self.score_p1 += captured
@@ -51,8 +54,9 @@ class Game:
         self.current_player = 3 - self.current_player
         self.plies += 1
         key = self.position_key()
-        self._repeated = key in self._history
-        self._history.add(key)
+        count = self._history.get(key, 0) + 1
+        self._history[key] = count
+        self._repeated = count >= REPETITION_THRESHOLD
         return True
 
     def display(self):
@@ -99,7 +103,7 @@ class Game:
         return s1, s2
 
     def get_winner(self):
-        if self.end_reason() in (None, "repetition", "limite"):
+        if self.end_reason() in (None, "limite"):
             return None
         s1, s2 = self.final_scores()
         return 1 if s1 > s2 else 2 if s2 > s1 else None
