@@ -1,0 +1,19 @@
+{
+  "unique_games": 50,
+  "agent_participations": 100,
+  "depth_study_games": 20,
+  "efficiency_positions": 100,
+  "all_games_terminal": true,
+  "all_recorded_moves_legal": true,
+  "seed_conservation_checked_after_every_move": true,
+  "paired_openings_identical": true,
+  "csv_summary_chart_agree": true,
+  "sources_and_models_unchanged": true,
+  "chart_dimensions": [
+    4800,
+    2700
+  ],
+  "csv_sha256": "63b8d2d767887bc7e2def503d99c3db224092905aa06890968df11751d102312",
+  "depth_study_csv_sha256": "0ab79dbdeb6b160d5eec7a4faaadc854869488e8709a5c3b19608527c8b4e67e",
+  "png_sha256": "33a0aec8eb79b0f17abe1c2dcd123cbae6d74a7cf549872d986906ce765050e3"
+}

@@ -1,0 +1,46 @@
+{
+  "total_games": 20,
+  "matchups": [
+    {
+      "duel": "minimax_d3:alphabeta_d4",
+      "minimax_depth": 3,
+      "alphabeta_depth": 4,
+      "games": 10,
+      "minimax_wins": 2,
+      "draws": 1,
+      "alphabeta_wins": 7,
+      "minimax_win_rate": 0.2,
+      "alphabeta_win_rate": 0.7,
+      "minimax_mean_ms": 6.416682031196312,
+      "alphabeta_mean_ms": 9.71845104129443,
+      "minimax_mean_nodes": 66.73046875,
+      "alphabeta_mean_nodes": 107.65494791666667,
+      "end_reasons": {
+        "blocage": 2,
+        "repetition": 2,
+        "score": 6
+      }
+    },
+    {
+      "duel": "minimax_d3:alphabeta_d5",
+      "minimax_depth": 3,
+      "alphabeta_depth": 5,
+      "games": 10,
+      "minimax_wins": 4,
+      "draws": 0,
+      "alphabeta_wins": 6,
+      "minimax_win_rate": 0.4,
+      "alphabeta_win_rate": 0.6,
+      "minimax_mean_ms": 5.837128427746422,
+      "alphabeta_mean_ms": 24.200187348937156,
+      "minimax_mean_nodes": 58.03629032258065,
+      "alphabeta_mean_nodes": 250.3413654618474,
+      "end_reasons": {
+        "blocage": 2,
+        "repetition": 3,
+        "score": 5
+      }
+    }
+  ],
+  "csv_sha256": "0ab79dbdeb6b160d5eec7a4faaadc854869488e8709a5c3b19608527c8b4e67e"
+}

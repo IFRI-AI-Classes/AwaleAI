@@ -1,0 +1,147 @@
+{
+  "unique_games": 50,
+  "agents": {
+    "random": {
+      "wins": 6,
+      "draws": 0,
+      "losses": 24,
+      "games": 30,
+      "first_player_games": 15,
+      "second_player_games": 15,
+      "decision_seconds": 0.08225200015294831,
+      "agent_moves": 1044,
+      "nodes_explored": 0,
+      "win_rate_denominator": 30,
+      "win_rate": 0.2,
+      "draw_rate": 0.0,
+      "loss_rate": 0.8,
+      "mean_decision_ms": 0.07878544075952904,
+      "mean_nodes_per_move": null
+    },
+    "minimax": {
+      "wins": 20,
+      "draws": 0,
+      "losses": 0,
+      "games": 20,
+      "first_player_games": 10,
+      "second_player_games": 10,
+      "decision_seconds": 4.2859071000275435,
+      "agent_moves": 374,
+      "nodes_explored": 43376,
+      "win_rate_denominator": 20,
+      "win_rate": 1.0,
+      "draw_rate": 0.0,
+      "loss_rate": 0.0,
+      "mean_decision_ms": 11.459644652480064,
+      "mean_nodes_per_move": 115.97860962566845
+    },
+    "alphabeta": {
+      "wins": 20,
+      "draws": 0,
+      "losses": 0,
+      "games": 20,
+      "first_player_games": 10,
+      "second_player_games": 10,
+      "decision_seconds": 2.1043416000757134,
+      "agent_moves": 356,
+      "nodes_explored": 22177,
+      "win_rate_denominator": 20,
+      "win_rate": 1.0,
+      "draw_rate": 0.0,
+      "loss_rate": 0.0,
+      "mean_decision_ms": 5.911071910325037,
+      "mean_nodes_per_move": 62.29494382022472
+    },
+    "qlearning": {
+      "wins": 4,
+      "draws": 0,
+      "losses": 26,
+      "games": 30,
+      "first_player_games": 15,
+      "second_player_games": 15,
+      "decision_seconds": 0.05913970016990788,
+      "agent_moves": 1047,
+      "nodes_explored": 0,
+      "win_rate_denominator": 30,
+      "win_rate": 0.13333333333333333,
+      "draw_rate": 0.0,
+      "loss_rate": 0.8666666666666667,
+      "mean_decision_ms": 0.056484909426846114,
+      "mean_nodes_per_move": null
+    }
+  },
+  "duels": {
+    "random:qlearning": {
+      "agent_a": "random",
+      "agent_b": "qlearning",
+      "games": 10,
+      "wins_a": 6,
+      "draws": 0,
+      "wins_b": 4,
+      "total_plies": 1421,
+      "end_reasons": {
+        "blocage": 3,
+        "score": 7
+      },
+      "mean_plies": 142.1
+    },
+    "random:minimax": {
+      "agent_a": "random",
+      "agent_b": "minimax",
+      "games": 10,
+      "wins_a": 0,
+      "draws": 0,
+      "wins_b": 10,
+      "total_plies": 437,
+      "end_reasons": {
+        "score": 10
+      },
+      "mean_plies": 43.7
+    },
+    "random:alphabeta": {
+      "agent_a": "random",
+      "agent_b": "alphabeta",
+      "games": 10,
+      "wins_a": 0,
+      "draws": 0,
+      "wins_b": 10,
+      "total_plies": 359,
+      "end_reasons": {
+        "score": 10
+      },
+      "mean_plies": 35.9
+    },
+    "qlearning:minimax": {
+      "agent_a": "qlearning",
+      "agent_b": "minimax",
+      "games": 10,
+      "wins_a": 0,
+      "draws": 0,
+      "wins_b": 10,
+      "total_plies": 381,
+      "end_reasons": {
+        "score": 10
+      },
+      "mean_plies": 38.1
+    },
+    "qlearning:alphabeta": {
+      "agent_a": "qlearning",
+      "agent_b": "alphabeta",
+      "games": 10,
+      "wins_a": 0,
+      "draws": 0,
+      "wins_b": 10,
+      "total_plies": 423,
+      "end_reasons": {
+        "score": 10
+      },
+      "mean_plies": 42.3
+    }
+  },
+  "end_reasons": {
+    "blocage": 3,
+    "score": 47
+  },
+  "csv_sha256": "63b8d2d767887bc7e2def503d99c3db224092905aa06890968df11751d102312",
+  "total_game_duration_seconds": 6.927014699962456
+}

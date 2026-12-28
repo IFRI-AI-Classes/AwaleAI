@@ -1,0 +1,123 @@
+{
+  "started_at_utc": "2026-12-22T15:25:48.082752+00:00",
+  "python": "3.10.11 (tags/v3.10.11:7d4cc5a, Apr  5 2023, 00:38:17) [MSC v.1929 64 bit (AMD64)]",
+  "platform": "Windows-10-10.0.26100-SP0",
+  "config": {
+    "total_games": 50,
+    "agents": [
+      "random",
+      "minimax",
+      "alphabeta",
+      "qlearning"
+    ],
+    "duels": [
+      [
+        "random",
+        "qlearning"
+      ],
+      [
+        "random",
+        "minimax"
+      ],
+      [
+        "random",
+        "alphabeta"
+      ],
+      [
+        "qlearning",
+        "minimax"
+      ],
+      [
+        "qlearning",
+        "alphabeta"
+      ]
+    ],
+    "games_per_duel": 10,
+    "master_seed": 20261222,
+    "opening_plies": 4,
+    "max_plies": 500,
+    "depths": {
+      "minimax": 3,
+      "alphabeta": 3
+    },
+    "efficiency": {
+      "positions": 100,
+      "depth": 3,
+      "seed": 20261222,
+      "min_plies": 4,
+      "max_plies": 40
+    },
+    "depth_study": {
+      "games_per_matchup": 10,
+      "opening_plies": 4,
+      "max_plies": 500,
+      "seed": 20261223,
+      "matchups": [
+        {
+          "minimax_depth": 3,
+          "alphabeta_depth": 4
+        },
+        {
+          "minimax_depth": 3,
+          "alphabeta_depth": 5
+        }
+      ]
+    },
+    "qlearning": {
+      "checkpoint": "best",
+      "path": "models/q_table_best.json",
+      "sha256": "549d0b34ea75aa6030648ed46957c30497aa3dbefdb657cb392c8b65568549e9",
+      "greedy": true,
+      "training": false
+    },
+    "output_directory": "benchmark/results/presentation_50_v2",
+    "chart": {
+      "filename": "benchmark_50.png",
+      "title": "Benchmark des agents IA : 50 parties (5 duels)",
+      "width_inches": 16,
+      "height_inches": 9,
+      "dpi": 300,
+      "colors": {
+        "wins": "#2255D6",
+        "draws": "#B4D9F2",
+        "losses": "#173B65"
+      }
+    }
+  },
+  "config_sha256": "e2427dbf6ee4378e7e205caad646ad05635c7ee68a41653a66f47f853aec35dd",
+  "source_sha256": {
+    "engine/board.py": "98b6ded1ca58aa97bc64ea92480d28d1b6434ac2c4cbec405a0355ce6112a545",
+    "engine/rules.py": "e476d64d89d0b32a8e127fc163c40d6e72b3ace8af8bf4e02663fd923afa597a",
+    "engine/game.py": "4732012949f0e913531243e88c5aa38fa56302380e306969db2c5c1869991011",
+    "agents/rng.py": "3135933abb89651b2b833f2bfdb105bdf21747a0a76ad78b781a23a5d0dcb737",
+    "agents/difficulty.py": "c547466602ff532ade44ff2077f128fde3dae2b776d0302396a1515824344bf2",
+    "agents/random/random_agent.py": "5fb341bac8edd81699ec2eda22e422e2161c977c1716f7c6704c261fdb8e83d5",
+    "agents/minimax/minimax.py": "90831717935a3ff87ff37b3ad3e00ab03aaf2fc1664266b7a610867bb2cc5351",
+    "agents/alpha_beta/elagage.py": "ddb217f7ddf918e6abde88eb754797049514089ad5d8b2733f27a50ccfeb38b3",
+    "agents/heuristic/heuristic.py": "e2cad233e21e29a8e1c71ea03a83380e164a291cca8e75e8452e99f1b5de036e",
+    "awale/ai/qlearning.py": "9f46e446c4675222b2ae39c8237b12d1e7cb2a9926704c628bf11bc7f3ea8af1"
+  },
+  "model_files_sha256": {
+    "models/q_table_best.json": "549d0b34ea75aa6030648ed46957c30497aa3dbefdb657cb392c8b65568549e9",
+    "models/q_table_latest.json": "0a64efa19a507218a3e2f8c8f884241aa2fe56c39d8d22cf583f5252743b3c37"
+  },
+  "benchmark_script_sha256": "f8ae55c2aafc6315ab1d22e4662cfc194acf073ecd41feaef3dc9d95fbcdc27f",
+  "git_head": "5ba8e1885728fc8d65b1e49dca4a42cd25bcd094",
+  "git_branch": "main",
+  "qlearning": {
+    "path": "models/q_table_best.json",
+    "sha256": "549d0b34ea75aa6030648ed46957c30497aa3dbefdb657cb392c8b65568549e9",
+    "states": 1309705,
+    "greedy": true,
+    "training": false,
+    "loaded_alpha": 0.15,
+    "loaded_gamma": 0.95,
+    "loaded_epsilon": 0.05,
+    "epsilon_applied_to_decisions": 0.0,
+    "total_episodes_in_checkpoint": 61520
+  },
+  "rng_protocol": "Independent opening RNG; per-turn deterministic turn_rng(seed, game.plies) passed explicitly to agents; sequential execution.",
+  "finished_at_utc": "2026-12-22T15:26:34.397334+00:00",
+  "completed_games": 50,
+  "depth_study_games": 20
+}
