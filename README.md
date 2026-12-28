@@ -674,18 +674,21 @@ Les tests couvrent l'affamement dans les deux camps, le Kroo, la conservation de
 Au 25 novembre 2026, la validation locale rapporte **85 tests Python réussis**, dont huit contrôles du protocole de benchmark, et **29 tests JavaScript réussis**. Le frontend est vérifié face aux réponses d'une autre partie, aux versions obsolètes, aux démarrages retardés, aux arrêts pendant l'animation et à la resynchronisation après HTTP 409. Les captures terminales et le contrôle géométrique exhaustif des 0 à 48 graines restent couverts. Les tests unitaires et les expériences de force de jeu sont présentés séparément dans les rapports ; des tests réussis ne prouvent pas la performance des algorithmes.
 
 ```bash
-python -X utf8 -u benchmark/run_50.py
+python -X utf8 -u benchmark/run_50_v2.py
 # Vérifier les résultats existants, sans nouvelles confrontations :
-python -X utf8 benchmark/run_50.py --verify-only
-# Relancer 50 parties dans un nouveau dossier vide :
-python -X utf8 -u benchmark/run_50.py --output benchmark/results/reproduction_50
+python -X utf8 benchmark/run_50_v2.py --verify-only
+# Relancer une nouvelle expérience dans un dossier vide :
+python -X utf8 -u benchmark/run_50_v2.py --output benchmark/results/reproduction_50_v2
 ```
 
-Le [benchmark de présentation](benchmark/README.md) joue exactement **50 parties au total**, réparties en quatre duels de 8 et deux duels de 9. Chaque agent joue 25 parties, avec alternance des camps et ouvertures appariées. Minimax et Alpha-Bêta utilisent la profondeur 3 ; Q-Learning utilise le checkpoint historique `best`, en exploitation sans apprentissage. Le script refuse de remplacer des résultats déjà présents.
+Le [benchmark de présentation v2](benchmark/README.md) joue exactement **50 parties uniques**, réparties en **5 duels de 10 parties** (sans face-à-face direct Minimax vs Alpha-Bêta à profondeur égale, car les deux agents choisissent les mêmes coups à profondeur et graine identiques). Random et Q-Learning disputent 30 parties chacun (15/15), Minimax et Alpha-Bêta 20 parties chacun (10/10), avec ouvertures appariées aller-retour et graines isolées par tour (`turn_rng`). Minimax et Alpha-Bêta utilisent la profondeur 3 ; Q-Learning utilise `models/q_table_best.json` (61 520 épisodes, 1 309 705 états) en exploitation sans apprentissage.
 
-Les [résultats mesurés](benchmark/results/presentation_50/summary.md) donnent : Random 1 victoire, 1 nul et 23 défaites ; Minimax 17 victoires, 3 nuls et 5 défaites ; Alpha-Bêta 21 victoires, 3 nuls et 1 défaite ; Q-Learning 7 victoires, 1 nul et 17 défaites. Les taux de victoire utilisent le dénominateur 25, nuls inclus : 4 %, 68 %, 84 % et 28 %.
+Les [résultats mesurés](benchmark/results/presentation_50_v2/summary.md) donnent :
+- Tournoi principal (50 parties) : Random 6 victoires, 0 nul et 24 défaites sur 30 parties (20,0 %) ; Minimax prof. 3 : 20 / 0 / 0 sur 20 (100,0 %) ; Alpha-Bêta prof. 3 : 20 / 0 / 0 sur 20 (100,0 %) ; Q-Learning : 4 / 0 / 26 sur 30 (13,3 %).
+- Étude d'efficacité séparée (100 positions distinctes, prof. 3) : accord exact sur 100/100 coups (100,0 %), -50,1 % de nœuds explorés et 2,04x plus rapide pour Alpha-Bêta.
+- Étude exploratoire de profondeur (10 parties appariées par niveau) : Minimax prof. 3 vs Alpha-Bêta prof. 4 (2 - 1 - 7) et Minimax prof. 3 vs Alpha-Bêta prof. 5 (4 - 0 - 6).
 
-Un seul [graphique PNG 16:9 en palette bleue](benchmark/results/presentation_50/benchmark_50.png), de 4800 × 2700 pixels à 300 dpi, représente les victoires, nuls et défaites en barres empilées. Le CSV conserve les 50 identifiants, les agents, graines, positions, durées et trajectoires. Les résumés et métadonnées enregistrent les paramètres et les empreintes des sources et Q-tables. Les trajets sont vérifiés avec le moteur sans nouvelles décisions des agents ; les valeurs du PNG sont contrôlées contre le CSV. Les modèles historiques restent inchangés.
+Un seul [graphique PNG 16:9 en palette bleue](benchmark/results/presentation_50_v2/benchmark_50.png), de 4800 x 2700 pixels à 300 dpi, représente la répartition en pourcentage (barres empilées normalisées à 100 %) avec les comptes bruts sous chaque barre. Les CSV conservent les identifiants, agents, graines, nœuds, positions, durées et trajectoires vérifiées intégralement avec le moteur sans rappeler les agents.
 
 Les taux de victoire décrivent ce protocole et ces modèles ; ils ne constituent pas une preuve de supériorité générale d'un algorithme.
 
