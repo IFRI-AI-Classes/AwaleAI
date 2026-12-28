@@ -1,0 +1,49 @@
+{
+  "total_games": 50,
+  "agents": ["random", "minimax", "alphabeta", "qlearning"],
+  "duels": [
+    ["random", "qlearning"],
+    ["random", "minimax"],
+    ["random", "alphabeta"],
+    ["qlearning", "minimax"],
+    ["qlearning", "alphabeta"]
+  ],
+  "games_per_duel": 10,
+  "master_seed": 20261222,
+  "opening_plies": 4,
+  "max_plies": 500,
+  "depths": {"minimax": 3, "alphabeta": 3},
+  "efficiency": {
+    "positions": 100,
+    "depth": 3,
+    "seed": 20261222,
+    "min_plies": 4,
+    "max_plies": 40
+  },
+  "depth_study": {
+    "games_per_matchup": 10,
+    "opening_plies": 4,
+    "max_plies": 500,
+    "seed": 20261223,
+    "matchups": [
+      {"minimax_depth": 3, "alphabeta_depth": 4},
+      {"minimax_depth": 3, "alphabeta_depth": 5}
+    ]
+  },
+  "qlearning": {
+    "checkpoint": "best",
+    "path": "models/q_table_best.json",
+    "sha256": "549d0b34ea75aa6030648ed46957c30497aa3dbefdb657cb392c8b65568549e9",
+    "greedy": true,
+    "training": false
+  },
+  "output_directory": "benchmark/results/presentation_50_v2",
+  "chart": {
+    "filename": "benchmark_50.png",
+    "title": "Benchmark des agents IA : 50 parties (5 duels)",
+    "width_inches": 16,
+    "height_inches": 9,
+    "dpi": 300,
+    "colors": {"wins": "#2255D6", "draws": "#B4D9F2", "losses": "#173B65"}
+  }
+}
