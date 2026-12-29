@@ -1,3 +1,4 @@
+import io
 import math
 import json
 import tempfile
@@ -216,3 +217,18 @@ class QLearningTests(unittest.TestCase):
             self.assertEqual(player.total_episodes, 10)
             self.assertEqual(training.total_episodes, 20)
             self.assertEqual(training.loaded_path, str(latest))
+
+    def test_best_table_loads_when_console_cannot_print_epsilon(self):
+        with tempfile.TemporaryDirectory() as directory:
+            for name, episodes in (('best', 10), ('latest', 20)):
+                (Path(directory) / f'q_table_{name}.json').write_text(
+                    json.dumps({'q_table': {name: {'0': 1}}, 'total_episodes': episodes}), encoding='utf-8')
+            for encoding in ('ascii', 'cp1252'):
+                output = io.TextIOWrapper(io.BytesIO(), encoding=encoding)
+                with patch('sys.stdout', output):
+                    agent = QLearningAgent(model_dir=directory)
+                output.flush()
+                logged = output.buffer.getvalue().decode(encoding)
+                self.assertEqual(agent.total_episodes, 10)
+                self.assertIn('q_table_best.json', logged)
+                self.assertNotIn('Erreur', logged)

@@ -124,6 +124,8 @@ class AwaleGame {
         this.boardGuide         = document.getElementById('board-guide');
         this.setupNote          = document.getElementById('setup-note');
         this.seedInput          = document.getElementById('game-seed');
+        this.seedOptions        = document.getElementById('seed-options');
+        this.seedSetting        = document.getElementById('seed-setting');
         this.btnSeedClear       = document.getElementById('btn-seed-clear');
         this.activeSeedRow      = document.getElementById('active-seed-row');
         this.activeSeedValue    = document.getElementById('active-seed-value');
@@ -166,6 +168,7 @@ class AwaleGame {
         // Initialise les selects de profondeur
         this._refreshDepthSelect('player1');
         this._refreshDepthSelect('player2');
+        this._updateSeedSetting();
 
         this.updatePlayerLabels();
         this.renderInitialBoard();
@@ -240,13 +243,16 @@ class AwaleGame {
             this.updatePlayerLabels();
         });
 
+        this.seedInput?.addEventListener('input', () => this._updateSeedSetting());
         this.btnSeedClear?.addEventListener('click', () => {
             if (this.seedInput) this.seedInput.value = '';
+            this._updateSeedSetting();
             this.seedInput?.focus();
         });
         this.btnSeedReuse?.addEventListener('click', () => {
             if (this.gameState?.seed == null) return;
             if (this.seedInput) this.seedInput.value = String(this.gameState.seed);
+            this._updateSeedSetting();
             this.showToast(`Graine ${this.gameState.seed} sélectionnée pour la prochaine partie.`, 'info', 2500);
         });
     }
@@ -985,7 +991,10 @@ class AwaleGame {
     }
 
     _parseSeedInput() {
-        const raw = (document.getElementById('game-seed')?.value ?? '').trim();
+        const input = document.getElementById('game-seed');
+        // Un champ numérique renvoie une valeur vide si la saisie est illisible.
+        if (input?.validity?.badInput) return { valid: false, seed: null };
+        const raw = (input?.value ?? '').trim();
         if (raw === '') return { valid: true, seed: null };
         if (!/^\d+$/.test(raw)) return { valid: false, seed: null };
         const value = Number(raw);
@@ -993,6 +1002,12 @@ class AwaleGame {
             return { valid: false, seed: null };
         }
         return { valid: true, seed: value };
+    }
+
+    _updateSeedSetting() {
+        if (!this.seedSetting) return;
+        const { valid, seed } = this._parseSeedInput();
+        this.seedSetting.textContent = !valid ? 'invalide' : seed === null ? 'aléatoire' : String(seed);
     }
 
     _updateActiveSeed(seed) {
@@ -1046,6 +1061,7 @@ class AwaleGame {
         const parsedSeed = this._parseSeedInput();
         if (!parsedSeed.valid) {
             this.showToast(`Graine invalide : saisissez un entier entre 0 et ${MAX_SEED}, ou laissez vide.`, 'warning', 4500);
+            if (this.seedOptions) this.seedOptions.open = true;
             document.getElementById('game-seed')?.focus?.();
             return;
         }

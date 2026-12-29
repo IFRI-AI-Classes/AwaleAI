@@ -268,14 +268,22 @@ body {
 }
 
 .seed-config {
-  background: var(--surface-soft);
-  padding: 16px 20px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
 }
 
+.seed-options summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--forest);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.seed-options summary:focus-visible { outline: 2px solid var(--forest); outline-offset: 4px; }
+
 .seed-config-row {
-  margin-bottom: 0;
+  margin: 12px 0 0;
 }
 
 .seed-input-row {
@@ -285,8 +293,10 @@ body {
 }
 
 .seed-input {
-  flex: 1;
+  flex: 0 1 220px;
   min-width: 0;
+  appearance: textfield;
+  -moz-appearance: textfield;
   padding: 10px 12px;
   border: 1px solid #d7dbcf;
   border-radius: 9px;
@@ -298,6 +308,13 @@ body {
   transition:
     border-color 0.2s ease,
     box-shadow 0.2s ease;
+}
+
+/* Les flèches +1/-1 n'ont pas de sens pour une graine. */
+.seed-input::-webkit-inner-spin-button,
+.seed-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 .seed-input:focus {
@@ -322,9 +339,9 @@ body {
   justify-content: space-between;
   gap: 12px;
   margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
 }
+
+.seed-active-row[hidden] { display: none; }
 
 .seed-active-label {
   font-size: 0.85rem;
@@ -1425,11 +1442,10 @@ select:hover,
     min-width: 0;
   }
 
-  .seed-input-row,
-  .seed-active-row {
-    flex-direction: column;
-    align-items: stretch;
-  }
+  .seed-input { flex: 1; }
+
+  .seed-input-row .btn,
+  .seed-active-row .btn { width: auto; }
 
   .toast-zone {
     left: 12px;
