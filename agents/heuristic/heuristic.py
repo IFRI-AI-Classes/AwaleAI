@@ -7,7 +7,7 @@ class heuristic:
     """Heuristic evaluation helpers for Awalé positions."""
 
     @staticmethod
-    def evaluate(game, player, w_diff=1.0, w_mobility=3.0, w_seeds=0.1):
+    def evaluate(game, player, w_diff=1.0, w_mobility=0.5, w_seeds=-0.1):
         """Evaluate the position from a player's perspective.
 
         Args:
@@ -15,7 +15,8 @@ class heuristic:
             player: Player number used as the evaluation reference.
             w_diff: Weight applied to score difference.
             w_mobility: Weight applied to mobility difference.
-            w_seeds: Weight applied to seeds in the opponent camp.
+            w_seeds: Weight applied to seeds in the opponent camp. Negative by
+                default: seeds kept on the player's own side are worth more.
 
         Returns:
             float: Higher values mean a better position for the player.

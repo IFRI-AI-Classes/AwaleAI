@@ -265,10 +265,10 @@ heuristic.evaluate(game, player) -> float
 | Composante | Poids | Description |
 | --- | --- | --- |
 | Différence de captures | `1.0` | `score_joueur − score_adversaire` |
-| Mobilité | `3.0` | Coups valides joueur − coups valides adversaire |
-| Graines dans le camp adverse | `0.1` | Nombre de graines adverses, pondéré positivement |
+| Mobilité | `0.5` | Coups valides joueur − coups valides adversaire |
+| Graines dans le camp adverse | `-0.1` | Nombre de graines adverses, pondéré négativement : garder ses graines est préféré |
 
-Ces poids ne sont pas calibrés. L'évaluation terminale est prioritaire ; la qualité prédictive des composantes intermédiaires reste à étudier.
+Ces poids ont été choisis parmi 22 combinaisons, par des parties Alpha-Bêta contre les anciens poids (`1.0`, `3.0`, `0.1`). Sur des ouvertures non utilisées pour ce choix, ils obtiennent 68 victoires, 5 nuls et 27 défaites à profondeur 3, 65 / 1 / 14 à profondeur 4 et 24 / 0 / 8 à profondeur 5. Ce réglage reste empirique et n'est pas prouvé optimal. L'évaluation terminale est prioritaire. Les résultats publiés du benchmark v2 ont été mesurés avec les anciens poids.
 
 ---
 
@@ -714,7 +714,7 @@ Le [rapport détaillé du 21 novembre 2026](audit/results/agents_2026-11-21/REPO
 | Agent | Verdict de l'audit | Portée |
 | --- | --- | --- |
 | Aléatoire, principal et ancien | Correctement implémenté après corrections | Coups légaux, joueur actif et terminaux respectés |
-| Minimax | Correct avec réserves | Recherche correcte pour son horizon et son heuristique ; poids non calibrés |
+| Minimax | Correct avec réserves | Recherche correcte pour son horizon et son heuristique ; poids réglés empiriquement depuis l'audit |
 | Alpha-Bêta | Correct avec réserves | Élagage correct et valeurs cohérentes avec Minimax ; coût dépendant de la position |
 | Q-Learning | Incomplet | Bellman et alternance corrects, mais état incomplet et progression générale non démontrée |
 
