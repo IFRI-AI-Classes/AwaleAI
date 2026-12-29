@@ -354,6 +354,36 @@ print(json.dumps(response.json()))
                 self.assertEqual(self.move(state).status_code, 503)
         self.assertEqual(self.move(state).status_code, 200)
 
+    def test_reads_do_not_wait_for_a_writer_and_durability_is_unchanged(self):
+        state = self.start()
+        self.store.timeout = 0.02
+        with self.connection() as blocking:
+            blocking.execute('BEGIN IMMEDIATE')
+            response = self.client.get('/api/game/' + state['game_id'])
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), state)
+        with closing(self.store._connect()) as connection:
+            self.assertEqual(connection.execute('PRAGMA journal_mode').fetchone()[0], 'wal')
+            self.assertEqual(connection.execute('PRAGMA synchronous').fetchone()[0], 2)
+
+    def test_reads_renew_expiration_only_after_a_tenth_of_the_ttl(self):
+        now, ttl = 1_000_000, server.SESSION_TTL
+        with patch('api.session_store.time.time', return_value=now):
+            state = self.start()
+        for elapsed, expected in ((ttl // 10, now + ttl), (ttl // 10 + 1, now + ttl // 10 + 1 + ttl)):
+            with self.subTest(elapsed=elapsed):
+                with patch('api.session_store.time.time', return_value=now + elapsed):
+                    self.assertEqual(self.client.get('/api/game/' + state['game_id']).status_code, 200)
+                self.assertEqual(self.row(state['game_id'])['expires_at'], expected)
+
+    def test_existing_rollback_journal_database_is_upgraded_without_losing_games(self):
+        state = self.start()
+        with closing(sqlite3.connect(self.path)) as connection:
+            self.assertEqual(connection.execute('PRAGMA journal_mode = DELETE').fetchone()[0], 'delete')
+        self.assertEqual(self.client.get('/api/game/' + state['game_id']).json(), state)
+        with closing(sqlite3.connect(self.path)) as connection:
+            self.assertEqual(connection.execute('PRAGMA journal_mode').fetchone()[0], 'wal')
+
     def test_corrupt_or_unsupported_snapshot_is_not_silently_reset(self):
         state = self.start()
         original = self.row(state['game_id'])['state']

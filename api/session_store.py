@@ -15,6 +15,11 @@ from agents.rng import validate_seed
 from engine.game import Game
 
 
+# Reads extend a session only once its remaining lifetime drops below this share
+# of the TTL. SQLite allows one writer at a time, so reads should rarely write.
+RENEW_BELOW = 0.9
+
+
 class StorageError(Exception):
     """The database or a stored session cannot be used safely."""
 
@@ -182,6 +187,7 @@ class SQLiteSessionStore:
         try:
             connection.row_factory = sqlite3.Row
             connection.execute("PRAGMA synchronous = FULL")
+            self._enable_wal(connection)
             connection.execute("""CREATE TABLE IF NOT EXISTS sessions (
                 game_id TEXT PRIMARY KEY,
                 version INTEGER NOT NULL,
@@ -193,12 +199,25 @@ class SQLiteSessionStore:
             connection.close()
             raise
 
+    @staticmethod
+    def _enable_wal(connection):
+        """Let reads proceed during a write; the mode persists in the file."""
+        if connection.execute("PRAGMA journal_mode").fetchone()[0] == "wal":
+            return
+        try:
+            connection.execute("PRAGMA journal_mode = WAL")
+        except sqlite3.OperationalError:
+            # Another connection holds the file. The current mode is just as safe,
+            # and a later connection will switch it.
+            pass
+
     @contextmanager
-    def _transaction(self):
+    def _transaction(self, write=True):
         try:
             with closing(self._connect()) as connection:
                 with connection:
-                    connection.execute("BEGIN IMMEDIATE")
+                    if write:
+                        connection.execute("BEGIN IMMEDIATE")
                     yield connection
         except (sqlite3.Error, OSError) as exc:
             raise StorageError("SQLite est indisponible.") from exc
@@ -235,19 +254,24 @@ class SQLiteSessionStore:
 
     def load(self, game_id, ttl=None):
         """Restore the complete state and optionally renew inactivity expiration."""
-        with self._transaction() as connection:
-            now = time.time()
+        now = time.time()
+        with self._transaction(write=False) as connection:
             row = connection.execute(
                 "SELECT * FROM sessions WHERE game_id = ? AND expires_at > ?",
                 (str(game_id), now),
             ).fetchone()
             if row is None:
                 raise SessionNotFound()
-            session = _decode(row, self.lock_for(game_id))
-            if ttl is not None:
-                session.expires_at = now + ttl
-                connection.execute("UPDATE sessions SET expires_at = ? WHERE game_id = ?",
-                                   (session.expires_at, str(game_id)))
+        session = _decode(row, self.lock_for(game_id))
+        if ttl is not None and session.expires_at - now < ttl * RENEW_BELOW:
+            session.expires_at = now + ttl
+            with self._transaction() as connection:
+                renewed = connection.execute(
+                    "UPDATE sessions SET expires_at = ? WHERE game_id = ? AND expires_at > ?",
+                    (session.expires_at, str(game_id), now),
+                )
+                if renewed.rowcount != 1:
+                    raise SessionNotFound()
         return session
 
     def save(self, game_id, session, expected_version, ttl):
