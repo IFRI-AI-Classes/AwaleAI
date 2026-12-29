@@ -268,7 +268,7 @@ heuristic.evaluate(game, player) -> float
 | Mobilité | `0.5` | Coups valides joueur − coups valides adversaire |
 | Graines dans le camp adverse | `-0.1` | Nombre de graines adverses, pondéré négativement : garder ses graines est préféré |
 
-Ces poids ont été choisis parmi 22 combinaisons, par des parties Alpha-Bêta contre les anciens poids (`1.0`, `3.0`, `0.1`). Sur des ouvertures non utilisées pour ce choix, ils obtiennent 68 victoires, 5 nuls et 27 défaites à profondeur 3, 65 / 1 / 14 à profondeur 4 et 24 / 0 / 8 à profondeur 5. Ce réglage reste empirique et n'est pas prouvé optimal. L'évaluation terminale est prioritaire. Les résultats publiés du benchmark v2 ont été mesurés avec les anciens poids.
+Ces poids ont été choisis parmi 22 combinaisons, par des parties Alpha-Bêta contre les anciens poids (`1.0`, `3.0`, `0.1`). Sur des ouvertures non utilisées pour ce choix, ils obtiennent 68 victoires, 5 nuls et 27 défaites à profondeur 3, 65 / 1 / 14 à profondeur 4 et 24 / 0 / 8 à profondeur 5. Ce réglage reste empirique et n'est pas prouvé optimal. L'évaluation terminale est prioritaire.
 
 ---
 
@@ -684,9 +684,11 @@ python -X utf8 -u benchmark/run_50_v2.py --output benchmark/results/reproduction
 Le [benchmark de présentation v2](benchmark/README.md) joue exactement **50 parties uniques**, réparties en **5 duels de 10 parties** (sans face-à-face direct Minimax vs Alpha-Bêta à profondeur égale, car les deux agents choisissent les mêmes coups à profondeur et graine identiques). Random et Q-Learning disputent 30 parties chacun (15/15), Minimax et Alpha-Bêta 20 parties chacun (10/10), avec ouvertures appariées aller-retour et graines isolées par tour (`turn_rng`). Minimax et Alpha-Bêta utilisent la profondeur 3 ; Q-Learning utilise `models/q_table_best.json` (61 520 épisodes, 1 309 705 états) en exploitation sans apprentissage.
 
 Les [résultats mesurés](benchmark/results/presentation_50_v2/summary.md) donnent :
-- Tournoi principal (50 parties) : Random 6 victoires, 0 nul et 24 défaites sur 30 parties (20,0 %) ; Minimax prof. 3 : 20 / 0 / 0 sur 20 (100,0 %) ; Alpha-Bêta prof. 3 : 20 / 0 / 0 sur 20 (100,0 %) ; Q-Learning : 4 / 0 / 26 sur 30 (13,3 %).
-- Étude d'efficacité séparée (100 positions distinctes, prof. 3) : accord exact sur 100/100 coups (100,0 %), -50,1 % de nœuds explorés et 2,04x plus rapide pour Alpha-Bêta.
-- Étude exploratoire de profondeur (10 parties appariées par niveau) : Minimax prof. 3 vs Alpha-Bêta prof. 4 (2 - 1 - 7) et Minimax prof. 3 vs Alpha-Bêta prof. 5 (4 - 0 - 6).
+- Tournoi principal (50 parties) : Random 7 victoires, 0 nul et 23 défaites sur 30 parties (23,3 %) ; Minimax prof. 3 : 20 / 0 / 0 sur 20 (100,0 %) ; Alpha-Bêta prof. 3 : 19 / 0 / 1 sur 20 (95,0 %) ; Q-Learning : 4 / 0 / 26 sur 30 (13,3 %).
+- Étude d'efficacité séparée (100 positions distinctes, prof. 3) : accord exact sur 100/100 coups (100,0 %), -51,1 % de nœuds explorés et 2,09x plus rapide pour Alpha-Bêta.
+- Étude exploratoire de profondeur (10 parties appariées par niveau) : Minimax prof. 3 vs Alpha-Bêta prof. 4 (2 - 0 - 8) et Minimax prof. 3 vs Alpha-Bêta prof. 5 (1 - 0 - 9).
+
+La défaite d'Alpha-Bêta contre Random (partie `G008`) est un cas rare, conservé tel quel : Random y a accumulé 14 graines dans une case, puis en a capturé 9 en un coup. Une mesure complémentaire à profondeur 3, avec le même protocole et d'autres graines, donne 2 000 victoires sur 2 000 contre Random (1 999 sur 2 000 avec les anciens poids).
 
 Un seul [graphique PNG 16:9 en palette bleue](benchmark/results/presentation_50_v2/benchmark_50.png), de 4800 x 2700 pixels à 300 dpi, représente la répartition en pourcentage (barres empilées normalisées à 100 %) avec les comptes bruts sous chaque barre. Les CSV conservent les identifiants, agents, graines, nœuds, positions, durées et trajectoires vérifiées intégralement avec le moteur sans rappeler les agents.
 

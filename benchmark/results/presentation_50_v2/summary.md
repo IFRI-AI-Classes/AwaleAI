@@ -8,10 +8,10 @@ Résultats mesurés localement avec le moteur actualisé (triple répétition tr
 
 | Agent | Victoires | Matchs nuls | Défaites | Parties | Taux de victoire | Premier / second joueur | Temps moy. / coup | Nœuds moy. / coup |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Random | 6 | 0 | 24 | 30 | 20.0 % | 15 / 15 | 0.08 ms | n/a |
-| Minimax | 20 | 0 | 0 | 20 | 100.0 % | 10 / 10 | 11.46 ms | 116.0 |
-| Alpha-Bêta | 20 | 0 | 0 | 20 | 100.0 % | 10 / 10 | 5.91 ms | 62.3 |
-| Q-Learning | 4 | 0 | 26 | 30 | 13.3 % | 15 / 15 | 0.06 ms | n/a |
+| Random | 7 | 0 | 23 | 30 | 23.3 % | 15 / 15 | 0.09 ms | n/a |
+| Minimax | 20 | 0 | 0 | 20 | 100.0 % | 10 / 10 | 10.95 ms | 119.5 |
+| Alpha-Bêta | 19 | 0 | 1 | 20 | 95.0 % | 10 / 10 | 5.78 ms | 57.3 |
+| Q-Learning | 4 | 0 | 26 | 30 | 13.3 % | 15 / 15 | 0.13 ms | n/a |
 
 Le taux de victoire utilise le nombre total de parties disputées par chaque agent (30 pour Random et Q-Learning, 20 pour Minimax et Alpha-Bêta), matchs nuls et défaites inclus.
 
@@ -20,12 +20,12 @@ Le taux de victoire utilise le nombre total de parties disputées par chaque age
 | Duel | Victoires A | Nuls | Victoires B | Coups moy. | Motifs de fin |
 | --- | ---: | ---: | ---: | ---: | --- |
 | Random vs Q-Learning | 6 | 0 | 4 | 142.1 | `{"blocage":3,"score":7}` |
-| Random vs Minimax | 0 | 0 | 10 | 43.7 | `{"score":10}` |
-| Random vs Alpha-Bêta | 0 | 0 | 10 | 35.9 | `{"score":10}` |
-| Q-Learning vs Minimax | 0 | 0 | 10 | 38.1 | `{"score":10}` |
-| Q-Learning vs Alpha-Bêta | 0 | 0 | 10 | 42.3 | `{"score":10}` |
+| Random vs Minimax | 0 | 0 | 10 | 34.5 | `{"score":10}` |
+| Random vs Alpha-Bêta | 1 | 0 | 9 | 39.6 | `{"score":10}` |
+| Q-Learning vs Minimax | 0 | 0 | 10 | 42.5 | `{"score":10}` |
+| Q-Learning vs Alpha-Bêta | 0 | 0 | 10 | 53.1 | `{"score":10}` |
 
-Durée cumulée mesurée des 50 parties : 6.927 s. Motifs de fin : `{"blocage":3,"score":47}`.
+Durée cumulée mesurée des 50 parties : 6.993 s. Motifs de fin : `{"blocage":3,"score":47}`.
 
 ## 2. Efficacité : Minimax vs Alpha-Bêta à profondeur égale
 
@@ -33,8 +33,8 @@ Comparaison séparée sur **100 positions** distinctes de milieu de partie, à p
 
 | Mesure | Minimax | Alpha-Bêta | Écart |
 | --- | ---: | ---: | ---: |
-| Nœuds moyens par coup | 138.1 | 68.9 | -50.1 % |
-| Temps moyen par coup | 9.94 ms | 4.87 ms | 2.04x plus rapide |
+| Nœuds moyens par coup | 138.1 | 67.6 | -51.1 % |
+| Temps moyen par coup | 14.76 ms | 7.06 ms | 2.09x plus rapide |
 | Accord exact sur le coup choisi | 100 / 100 | 100.0 % | identiques |
 
 ## 3. Étude exploratoire de l'effet de la profondeur (Minimax vs Alpha-Bêta)
@@ -43,8 +43,8 @@ Confrontations séparées hors tournoi principal (10 parties appariées aller-re
 
 | Confrontation | Victoires Minimax | Nuls | Victoires Alpha-Bêta | Temps moy. MM / AB | Nœuds moy. MM / AB | Motifs de fin |
 | --- | ---: | ---: | ---: | --- | --- | --- |
-| Minimax prof. 3 vs Alpha-Bêta prof. 4 | 2 | 1 | 7 | 6.42 ms / 9.72 ms | 66.7 / 107.7 | `{"blocage":2,"repetition":2,"score":6}` |
-| Minimax prof. 3 vs Alpha-Bêta prof. 5 | 4 | 0 | 6 | 5.84 ms / 24.20 ms | 58.0 / 250.3 | `{"blocage":2,"repetition":3,"score":5}` |
+| Minimax prof. 3 vs Alpha-Bêta prof. 4 | 2 | 0 | 8 | 8.91 ms / 12.87 ms | 65.7 / 98.2 | `{"blocage":1,"repetition":1,"score":8}` |
+| Minimax prof. 3 vs Alpha-Bêta prof. 5 | 1 | 0 | 9 | 7.38 ms / 25.94 ms | 58.8 / 231.0 | `{"repetition":3,"score":7}` |
 
 ## 4. Protocole et Q-Learning
 

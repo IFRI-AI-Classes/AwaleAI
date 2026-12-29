@@ -5,11 +5,11 @@
   "same_move_count": 100,
   "same_move_rate": 1.0,
   "minimax_total_nodes": 13813,
-  "alphabeta_total_nodes": 6888,
+  "alphabeta_total_nodes": 6756,
   "minimax_mean_nodes": 138.13,
-  "alphabeta_mean_nodes": 68.88,
-  "nodes_reduction_pct": 50.133931803373635,
-  "minimax_mean_ms": 9.940439000201877,
-  "alphabeta_mean_ms": 4.872361000307137,
-  "speedup_factor": 2.040168821558022
+  "alphabeta_mean_nodes": 67.56,
+  "nodes_reduction_pct": 51.08955331933686,
+  "minimax_mean_ms": 14.762223001016537,
+  "alphabeta_mean_ms": 7.055802999966545,
+  "speedup_factor": 2.092210199333305
 }

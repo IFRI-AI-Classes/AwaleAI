@@ -2,20 +2,20 @@
   "unique_games": 50,
   "agents": {
     "random": {
-      "wins": 6,
+      "wins": 7,
       "draws": 0,
-      "losses": 24,
+      "losses": 23,
       "games": 30,
       "first_player_games": 15,
       "second_player_games": 15,
-      "decision_seconds": 0.08225200015294831,
-      "agent_moves": 1044,
+      "decision_seconds": 0.09504529996775091,
+      "agent_moves": 1017,
       "nodes_explored": 0,
       "win_rate_denominator": 30,
-      "win_rate": 0.2,
+      "win_rate": 0.23333333333333334,
       "draw_rate": 0.0,
-      "loss_rate": 0.8,
-      "mean_decision_ms": 0.07878544075952904,
+      "loss_rate": 0.7666666666666667,
+      "mean_decision_ms": 0.09345653880801466,
       "mean_nodes_per_move": null
     },
     "minimax": {
@@ -25,32 +25,32 @@
       "games": 20,
       "first_player_games": 10,
       "second_player_games": 10,
-      "decision_seconds": 4.2859071000275435,
-      "agent_moves": 374,
-      "nodes_explored": 43376,
+      "decision_seconds": 3.8334685998415807,
+      "agent_moves": 350,
+      "nodes_explored": 41810,
       "win_rate_denominator": 20,
       "win_rate": 1.0,
       "draw_rate": 0.0,
       "loss_rate": 0.0,
-      "mean_decision_ms": 11.459644652480064,
-      "mean_nodes_per_move": 115.97860962566845
+      "mean_decision_ms": 10.952767428118802,
+      "mean_nodes_per_move": 119.45714285714286
     },
     "alphabeta": {
-      "wins": 20,
+      "wins": 19,
       "draws": 0,
-      "losses": 0,
+      "losses": 1,
       "games": 20,
       "first_player_games": 10,
       "second_player_games": 10,
-      "decision_seconds": 2.1043416000757134,
-      "agent_moves": 356,
-      "nodes_explored": 22177,
+      "decision_seconds": 2.475651900298544,
+      "agent_moves": 428,
+      "nodes_explored": 24522,
       "win_rate_denominator": 20,
-      "win_rate": 1.0,
+      "win_rate": 0.95,
       "draw_rate": 0.0,
-      "loss_rate": 0.0,
-      "mean_decision_ms": 5.911071910325037,
-      "mean_nodes_per_move": 62.29494382022472
+      "loss_rate": 0.05,
+      "mean_decision_ms": 5.784233411912487,
+      "mean_nodes_per_move": 57.294392523364486
     },
     "qlearning": {
       "wins": 4,
@@ -59,14 +59,14 @@
       "games": 30,
       "first_player_games": 15,
       "second_player_games": 15,
-      "decision_seconds": 0.05913970016990788,
-      "agent_moves": 1047,
+      "decision_seconds": 0.1411514997453196,
+      "agent_moves": 1123,
       "nodes_explored": 0,
       "win_rate_denominator": 30,
       "win_rate": 0.13333333333333333,
       "draw_rate": 0.0,
       "loss_rate": 0.8666666666666667,
-      "mean_decision_ms": 0.056484909426846114,
+      "mean_decision_ms": 0.12569145124249295,
       "mean_nodes_per_move": null
     }
   },
@@ -92,24 +92,24 @@
       "wins_a": 0,
       "draws": 0,
       "wins_b": 10,
-      "total_plies": 437,
+      "total_plies": 345,
       "end_reasons": {
         "score": 10
       },
-      "mean_plies": 43.7
+      "mean_plies": 34.5
     },
     "random:alphabeta": {
       "agent_a": "random",
       "agent_b": "alphabeta",
       "games": 10,
-      "wins_a": 0,
+      "wins_a": 1,
       "draws": 0,
-      "wins_b": 10,
-      "total_plies": 359,
+      "wins_b": 9,
+      "total_plies": 396,
       "end_reasons": {
         "score": 10
       },
-      "mean_plies": 35.9
+      "mean_plies": 39.6
     },
     "qlearning:minimax": {
       "agent_a": "qlearning",
@@ -118,11 +118,11 @@
       "wins_a": 0,
       "draws": 0,
       "wins_b": 10,
-      "total_plies": 381,
+      "total_plies": 425,
       "end_reasons": {
         "score": 10
       },
-      "mean_plies": 38.1
+      "mean_plies": 42.5
     },
     "qlearning:alphabeta": {
       "agent_a": "qlearning",
@@ -131,17 +131,17 @@
       "wins_a": 0,
       "draws": 0,
       "wins_b": 10,
-      "total_plies": 423,
+      "total_plies": 531,
       "end_reasons": {
         "score": 10
       },
-      "mean_plies": 42.3
+      "mean_plies": 53.1
     }
   },
   "end_reasons": {
     "blocage": 3,
     "score": 47
   },
-  "csv_sha256": "63b8d2d767887bc7e2def503d99c3db224092905aa06890968df11751d102312",
-  "total_game_duration_seconds": 6.927014699962456
+  "csv_sha256": "0729ed05e03b88c1a8a97b67dd5c2642323bed6cca98c23b244462ef1206b7a8",
+  "total_game_duration_seconds": 6.993145899992669
 }
