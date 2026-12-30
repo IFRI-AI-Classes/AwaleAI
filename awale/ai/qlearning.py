@@ -33,6 +33,14 @@ R_OPP_CAP = -2.0
 R_TIME = -0.5
 
 
+def _log(message: str) -> None:
+    """Print without failing when the output encoding lacks a character."""
+    try:
+        print(message)
+    except UnicodeEncodeError:
+        print(message.encode("ascii", "backslashreplace").decode("ascii"))
+
+
 def encode_state(game: Game) -> str:
     """
     Encode l'état du jeu du point de vue du *joueur courant*.
@@ -294,12 +302,12 @@ class QLearningAgent:
                     self.total_episodes = episodes
                     self.best_win_rate = rate
                     self.loaded_path = norm
-                    print(f"[QLearning] Chargé depuis {os.path.basename(norm)} "
-                          f"| {len(table)} états | ε={self.epsilon:.3f} | épisodes={episodes}")
+                    _log(f"[QLearning] Chargé depuis {os.path.basename(norm)} "
+                         f"| {len(table)} états | ε={self.epsilon:.3f} | épisodes={episodes}")
                     return
                 except (OSError, ValueError, TypeError) as exc:
-                    print(f"[QLearning] Erreur lecture {norm}: {exc}")
-        print("[QLearning] Démarrage avec une Q-Table vide.")
+                    _log(f"[QLearning] Erreur lecture {norm}: {exc}")
+        _log("[QLearning] Démarrage avec une Q-Table vide.")
 
     def save_latest(self) -> None:
         self.save(self._latest_path)
