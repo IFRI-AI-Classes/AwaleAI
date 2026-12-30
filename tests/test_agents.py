@@ -99,7 +99,7 @@ class SearchTests(unittest.TestCase):
                     self.assertEqual(mm_move, ab_move)
 
     def test_tie_breaking_varies_across_seeds_for_both_agents(self):
-        # Holes 0 and 2 both yield diff=0, mobility=2-1, opp_seeds=4 (score 3.4).
+        # Holes 0 and 2 both yield diff=0, mobility=2-1, opp_seeds=4 (score 0.1).
         game = position([1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 4, 0], (0, 0), 1)
         mm_moves = {
             Minimax(1, seed=seed).choose_move(game.board, 1, game=game)[0]

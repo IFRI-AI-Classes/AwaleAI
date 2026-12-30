@@ -1,5 +1,5 @@
 {
-  "started_at_utc": "2026-12-22T15:25:48.082752+00:00",
+  "started_at_utc": "2026-12-29T20:18:49.536223+00:00",
   "python": "3.10.11 (tags/v3.10.11:7d4cc5a, Apr  5 2023, 00:38:17) [MSC v.1929 64 bit (AMD64)]",
   "platform": "Windows-10-10.0.26100-SP0",
   "config": {
@@ -94,16 +94,16 @@
     "agents/random/random_agent.py": "5fb341bac8edd81699ec2eda22e422e2161c977c1716f7c6704c261fdb8e83d5",
     "agents/minimax/minimax.py": "90831717935a3ff87ff37b3ad3e00ab03aaf2fc1664266b7a610867bb2cc5351",
     "agents/alpha_beta/elagage.py": "ddb217f7ddf918e6abde88eb754797049514089ad5d8b2733f27a50ccfeb38b3",
-    "agents/heuristic/heuristic.py": "e2cad233e21e29a8e1c71ea03a83380e164a291cca8e75e8452e99f1b5de036e",
-    "awale/ai/qlearning.py": "9f46e446c4675222b2ae39c8237b12d1e7cb2a9926704c628bf11bc7f3ea8af1"
+    "agents/heuristic/heuristic.py": "8e75ed49e9178bda4d862c56a655d55a707f3baa6a0c2d1a5b468a026e35ffa3",
+    "awale/ai/qlearning.py": "4cefbb7862a1cb8961d9c233fe488636d4cd1a933108132a10b31698ded403d0"
   },
   "model_files_sha256": {
     "models/q_table_best.json": "549d0b34ea75aa6030648ed46957c30497aa3dbefdb657cb392c8b65568549e9",
     "models/q_table_latest.json": "0a64efa19a507218a3e2f8c8f884241aa2fe56c39d8d22cf583f5252743b3c37"
   },
   "benchmark_script_sha256": "f8ae55c2aafc6315ab1d22e4662cfc194acf073ecd41feaef3dc9d95fbcdc27f",
-  "git_head": "5ba8e1885728fc8d65b1e49dca4a42cd25bcd094",
-  "git_branch": "main",
+  "git_head": "919f2abd210f4f49fdd60ed7d26c54a387e90f21",
+  "git_branch": "feat/tune-heuristic-weights",
   "qlearning": {
     "path": "models/q_table_best.json",
     "sha256": "549d0b34ea75aa6030648ed46957c30497aa3dbefdb657cb392c8b65568549e9",
@@ -117,7 +117,7 @@
     "total_episodes_in_checkpoint": 61520
   },
   "rng_protocol": "Independent opening RNG; per-turn deterministic turn_rng(seed, game.plies) passed explicitly to agents; sequential execution.",
-  "finished_at_utc": "2026-12-22T15:26:34.397334+00:00",
+  "finished_at_utc": "2026-12-29T20:19:42.224503+00:00",
   "completed_games": 50,
   "depth_study_games": 20
 }

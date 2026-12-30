@@ -7,18 +7,18 @@
       "alphabeta_depth": 4,
       "games": 10,
       "minimax_wins": 2,
-      "draws": 1,
-      "alphabeta_wins": 7,
+      "draws": 0,
+      "alphabeta_wins": 8,
       "minimax_win_rate": 0.2,
-      "alphabeta_win_rate": 0.7,
-      "minimax_mean_ms": 6.416682031196312,
-      "alphabeta_mean_ms": 9.71845104129443,
-      "minimax_mean_nodes": 66.73046875,
-      "alphabeta_mean_nodes": 107.65494791666667,
+      "alphabeta_win_rate": 0.8,
+      "minimax_mean_ms": 8.910763873349055,
+      "alphabeta_mean_ms": 12.871631053423762,
+      "minimax_mean_nodes": 65.68156424581005,
+      "alphabeta_mean_nodes": 98.24399260628466,
       "end_reasons": {
-        "blocage": 2,
-        "repetition": 2,
-        "score": 6
+        "blocage": 1,
+        "repetition": 1,
+        "score": 8
       }
     },
     {
@@ -26,21 +26,20 @@
       "minimax_depth": 3,
       "alphabeta_depth": 5,
       "games": 10,
-      "minimax_wins": 4,
+      "minimax_wins": 1,
       "draws": 0,
-      "alphabeta_wins": 6,
-      "minimax_win_rate": 0.4,
-      "alphabeta_win_rate": 0.6,
-      "minimax_mean_ms": 5.837128427746422,
-      "alphabeta_mean_ms": 24.200187348937156,
-      "minimax_mean_nodes": 58.03629032258065,
-      "alphabeta_mean_nodes": 250.3413654618474,
+      "alphabeta_wins": 9,
+      "minimax_win_rate": 0.1,
+      "alphabeta_win_rate": 0.9,
+      "minimax_mean_ms": 7.384070260905782,
+      "alphabeta_mean_ms": 25.93859635400501,
+      "minimax_mean_nodes": 58.84347826086957,
+      "alphabeta_mean_nodes": 230.99652777777777,
       "end_reasons": {
-        "blocage": 2,
         "repetition": 3,
-        "score": 5
+        "score": 7
       }
     }
   ],
-  "csv_sha256": "0ab79dbdeb6b160d5eec7a4faaadc854869488e8709a5c3b19608527c8b4e67e"
+  "csv_sha256": "06627b311c80759a9667b2e52a3071ef711c96bc580b293e84df8f383e9ea33b"
 }
