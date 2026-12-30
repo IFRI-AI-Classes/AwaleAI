@@ -1,5 +1,5 @@
 {
-  "started_at_utc": "2026-12-29T20:18:49.536223+00:00",
+  "started_at_utc": "2026-12-30T21:39:24.475917+00:00",
   "python": "3.10.11 (tags/v3.10.11:7d4cc5a, Apr  5 2023, 00:38:17) [MSC v.1929 64 bit (AMD64)]",
   "platform": "Windows-10-10.0.26100-SP0",
   "config": {
@@ -90,7 +90,7 @@
     "engine/rules.py": "e476d64d89d0b32a8e127fc163c40d6e72b3ace8af8bf4e02663fd923afa597a",
     "engine/game.py": "4732012949f0e913531243e88c5aa38fa56302380e306969db2c5c1869991011",
     "agents/rng.py": "3135933abb89651b2b833f2bfdb105bdf21747a0a76ad78b781a23a5d0dcb737",
-    "agents/difficulty.py": "c547466602ff532ade44ff2077f128fde3dae2b776d0302396a1515824344bf2",
+    "agents/difficulty.py": "e4ac8e719d7fc4d3a232e5a75a4e4dc60f722df3d541d5fadbb3aa7d7b70c025",
     "agents/random/random_agent.py": "5fb341bac8edd81699ec2eda22e422e2161c977c1716f7c6704c261fdb8e83d5",
     "agents/minimax/minimax.py": "90831717935a3ff87ff37b3ad3e00ab03aaf2fc1664266b7a610867bb2cc5351",
     "agents/alpha_beta/elagage.py": "ddb217f7ddf918e6abde88eb754797049514089ad5d8b2733f27a50ccfeb38b3",
@@ -102,8 +102,8 @@
     "models/q_table_latest.json": "0a64efa19a507218a3e2f8c8f884241aa2fe56c39d8d22cf583f5252743b3c37"
   },
   "benchmark_script_sha256": "f8ae55c2aafc6315ab1d22e4662cfc194acf073ecd41feaef3dc9d95fbcdc27f",
-  "git_head": "919f2abd210f4f49fdd60ed7d26c54a387e90f21",
-  "git_branch": "feat/tune-heuristic-weights",
+  "git_head": "979f9539d32892c537700906b15c7e5450911526",
+  "git_branch": "perf/qlearning-memory",
   "qlearning": {
     "path": "models/q_table_best.json",
     "sha256": "549d0b34ea75aa6030648ed46957c30497aa3dbefdb657cb392c8b65568549e9",
@@ -117,7 +117,7 @@
     "total_episodes_in_checkpoint": 61520
   },
   "rng_protocol": "Independent opening RNG; per-turn deterministic turn_rng(seed, game.plies) passed explicitly to agents; sequential execution.",
-  "finished_at_utc": "2026-12-29T20:19:42.224503+00:00",
+  "finished_at_utc": "2026-12-30T21:40:34.279175+00:00",
   "completed_games": 50,
   "depth_study_games": 20
 }
