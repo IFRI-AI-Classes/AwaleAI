@@ -49,11 +49,13 @@ AwaleAI/
 │
 ├── awale/
 │   └── ai/
-│       └── qlearning.py        # Agent Q-Learning persistant + curriculum
+│       ├── qlearning.py        # Agent Q-Learning persistant + curriculum
+│       └── qpolicy.py          # Version compacte, utilisée pour jouer
 │
 ├── models/
 │   ├── q_table_latest.json     # Dernier checkpoint Q-Learning
-│   └── q_table_best.json       # Checkpoint choisi par l'évaluation interne
+│   ├── q_table_best.json       # Checkpoint choisi par l'évaluation interne
+│   └── q_policy_best.bin       # Politique compacte dérivée de q_table_best.json
 │
 ├── api/
 │   ├── server.py               # API REST FastAPI (sessions isolées)
@@ -240,7 +242,7 @@ choose_move_by_agent(game, agent: str, depth: int | None = None) -> tuple[int | 
 
 Le routeur valide les profondeurs et applique, si elles sont omises, Minimax 2 et Alpha-Bêta 5. Les agents sans recherche ignorent la profondeur. Une partie terminée retourne `(None, None)`.
 
-L'agent Q-Learning est chargé paresseusement (`_get_qlearning_agent()`) : `models/q_table_best.json` est préféré pour jouer, avec repli sur `q_table_latest.json`. « Best » désigne le record d'une évaluation interne bruitée et ne garantit pas une meilleure performance sur d'autres parties. L'entraînement reprend le dernier checkpoint (`QLearningAgent(checkpoint="latest")`).
+L'agent Q-Learning est chargé paresseusement (`_get_qlearning_agent()`) : il joue avec `models/q_policy_best.bin`, version compacte de `models/q_table_best.json`. Si elle est absente, abîmée ou plus ancienne que la table, la table complète est chargée, avec repli sur `q_table_latest.json`. « Best » désigne le record d'une évaluation interne bruitée et ne garantit pas une meilleure performance sur d'autres parties. L'entraînement reprend le dernier checkpoint (`QLearningAgent(checkpoint="latest")`).
 
 ---
 
@@ -641,6 +643,14 @@ run_curriculum(agent)
 ```
 
 Ce code lance les 4 500 épisodes et écrit dans `models/experiment_seed_7/`. Le chargement d'un modèle de ce dossier se fait avec `QLearningAgent(model_dir="models/experiment_seed_7", checkpoint="latest")`.
+
+**Version compacte pour jouer (`awale/ai/qpolicy.py`) :**
+
+Pour jouer, seul le meilleur coup de chaque position est utile. `q_policy_best.bin` (9 Mo) le conserve avec une clé exacte de 64 bits par position, sans collision. Les coups sont identiques à ceux de la table complète ; mesuré sous Windows, le processus occupe environ 25 Mo au lieu de 500 Mo. `train_qlearning.py` recrée ce fichier à la fin de l'entraînement. Pour le recréer à la main :
+
+```powershell
+python -m awale.ai.qpolicy
+```
 
 ---
 
