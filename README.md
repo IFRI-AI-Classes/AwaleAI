@@ -690,7 +690,7 @@ Le modèle livré a joué 18 617 parties en 8 minutes. C'est le meilleur de huit
 
 **Limite mesurée :** ce type de modèle progresse vite, puis plafonne. Huit relances de 5 minutes à partir du champion obtiennent de 46,2 % à 54,5 % des points contre lui, 50,7 % en moyenne : aucune ne l'a remplacé. Pour aller nettement plus loin, il faudrait enrichir le modèle ou lui ajouter une recherche en profondeur.
 
-Cet agent ne fait pas partie du benchmark de présentation v2, dont le protocole reste fixé à quatre agents.
+Cet agent ne fait pas partie du benchmark de présentation v2, dont le protocole reste fixé à quatre agents. Il est mesuré dans le [benchmark v3](benchmark/results/presentation_v3/summary.md).
 
 ---
 
@@ -741,6 +741,25 @@ Les [résultats mesurés](benchmark/results/presentation_50_v2/summary.md) donne
 La défaite d'Alpha-Bêta contre Random (partie `G008`) est un cas rare, conservé tel quel : Random y a accumulé 14 graines dans une case, puis en a capturé 9 en un coup. Une mesure complémentaire à profondeur 3, avec le même protocole et d'autres graines, donne 2 000 victoires sur 2 000 contre Random (1 999 sur 2 000 avec les anciens poids).
 
 Un seul [graphique PNG 16:9 en palette bleue](benchmark/results/presentation_50_v2/benchmark_50.png), de 4800 x 2700 pixels à 300 dpi, représente la répartition en pourcentage (barres empilées normalisées à 100 %) avec les comptes bruts sous chaque barre. Les CSV conservent les identifiants, agents, graines, nœuds, positions, durées et trajectoires vérifiées intégralement avec le moteur sans rappeler les agents.
+
+### Benchmark v3 : cinq agents
+
+La v3 ajoute le Q-Learning évolutif : **1 800 parties**, soit 9 duels de 200. La v2 reste en place pour comparer.
+
+```bash
+python -X utf8 benchmark/run_v3.py --verify-only
+# Nouvelle expérience, environ 6 minutes :
+python -X utf8 -u benchmark/run_v3.py --output benchmark/results/reproduction_v3
+```
+
+| Q-Learning évolutif contre | Victoires | Nuls | Défaites |
+| --- | ---: | ---: | ---: |
+| Random | 200 | 0 | 0 |
+| Q-Learning | 200 | 0 | 0 |
+| Minimax prof. 3 | 81 | 11 | 108 |
+| Alpha-Bêta prof. 3 | 87 | 5 | 108 |
+
+Il domine l'ancien Q-Learning, mais reste un peu en dessous d'une recherche à profondeur 3. Voir les [résultats complets](benchmark/results/presentation_v3/summary.md) et le [graphique](benchmark/results/presentation_v3/benchmark_v3.png).
 
 Les taux de victoire décrivent ce protocole et ces modèles ; ils ne constituent pas une preuve de supériorité générale d'un algorithme.
 

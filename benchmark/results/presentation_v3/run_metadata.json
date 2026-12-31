@@ -1,0 +1,59 @@
+{
+  "started_at_utc": "2026-12-31T07:08:08.170933+00:00",
+  "python": "3.10.11 (tags/v3.10.11:7d4cc5a, Apr  5 2023, 00:38:17) [MSC v.1929 64 bit (AMD64)]",
+  "platform": "Windows-10-10.0.26100-SP0",
+  "config": {
+    "agents": [
+      "random",
+      "qlearning",
+      "qpairs",
+      "minimax",
+      "alphabeta"
+    ],
+    "excluded_duel": [
+      "minimax",
+      "alphabeta"
+    ],
+    "games_per_duel": 200,
+    "total_games": 1800,
+    "master_seed": 20261231,
+    "opening_plies": 4,
+    "max_plies": 500,
+    "depths": {
+      "minimax": 3,
+      "alphabeta": 3
+    },
+    "models": {
+      "models/q_table_best.json": "549d0b34ea75aa6030648ed46957c30497aa3dbefdb657cb392c8b65568549e9",
+      "models/q_policy_best.bin": "aff6121697683533135b059e9e715db0055a7e63fec2a54a60113c5ee45921e8",
+      "models/q_pairs_best.bin": "d55cadd80ca6cd977d18a82bf31508732b900d2e644a04d88a6acbf4a0ff5164"
+    },
+    "output_directory": "benchmark/results/presentation_v3",
+    "chart": {
+      "filename": "benchmark_v3.png",
+      "title": "Benchmark des agents IA : 1 800 parties (9 duels)",
+      "colors": {
+        "wins": "#2255D6",
+        "draws": "#B4D9F2",
+        "losses": "#173B65"
+      }
+    }
+  },
+  "source_sha256": {
+    "engine/board.py": "98b6ded1ca58aa97bc64ea92480d28d1b6434ac2c4cbec405a0355ce6112a545",
+    "engine/rules.py": "e476d64d89d0b32a8e127fc163c40d6e72b3ace8af8bf4e02663fd923afa597a",
+    "engine/game.py": "4732012949f0e913531243e88c5aa38fa56302380e306969db2c5c1869991011",
+    "agents/rng.py": "3135933abb89651b2b833f2bfdb105bdf21747a0a76ad78b781a23a5d0dcb737",
+    "agents/difficulty.py": "fb74f9e21b1f3595ebeb2606dbbaec0c21853dcb2adced1067928ee22c7e691a",
+    "agents/random/random_agent.py": "5fb341bac8edd81699ec2eda22e422e2161c977c1716f7c6704c261fdb8e83d5",
+    "agents/minimax/minimax.py": "90831717935a3ff87ff37b3ad3e00ab03aaf2fc1664266b7a610867bb2cc5351",
+    "agents/alpha_beta/elagage.py": "ddb217f7ddf918e6abde88eb754797049514089ad5d8b2733f27a50ccfeb38b3",
+    "agents/heuristic/heuristic.py": "8e75ed49e9178bda4d862c56a655d55a707f3baa6a0c2d1a5b468a026e35ffa3",
+    "awale/ai/qlearning.py": "4cefbb7862a1cb8961d9c233fe488636d4cd1a933108132a10b31698ded403d0",
+    "awale/ai/qpolicy.py": "e36757125cc6d517780df4e00a5a1e35711e8956075b86eb04b2fc9ad563139f",
+    "awale/ai/qpairs.py": "9a6cfe39fa1fe5ea677639cce96d40cbb55ba4ee6771554dcea37ccc9d53abe3"
+  },
+  "git_head": "ccd615ed5cf9c304793d9830d4e059717259f0a2",
+  "qpairs_games": 18617,
+  "finished_at_utc": "2026-12-31T07:13:25.855749+00:00"
+}
