@@ -735,7 +735,7 @@ Le [benchmark de présentation v2](benchmark/README.md) joue exactement **50 par
 
 Les [résultats mesurés](benchmark/results/presentation_50_v2/summary.md) donnent :
 - Tournoi principal (50 parties) : Random 7 victoires, 0 nul et 23 défaites sur 30 parties (23,3 %) ; Minimax prof. 3 : 20 / 0 / 0 sur 20 (100,0 %) ; Alpha-Bêta prof. 3 : 19 / 0 / 1 sur 20 (95,0 %) ; Q-Learning : 4 / 0 / 26 sur 30 (13,3 %).
-- Étude d'efficacité séparée (100 positions distinctes, prof. 3) : accord exact sur 100/100 coups (100,0 %), -51,1 % de nœuds explorés et 2,13x plus rapide pour Alpha-Bêta.
+- Étude d'efficacité séparée (100 positions distinctes, prof. 3) : accord exact sur 100/100 coups (100,0 %), -51,1 % de nœuds explorés et 2,10x plus rapide pour Alpha-Bêta.
 - Étude exploratoire de profondeur (10 parties appariées par niveau) : Minimax prof. 3 vs Alpha-Bêta prof. 4 (2 - 0 - 8) et Minimax prof. 3 vs Alpha-Bêta prof. 5 (1 - 0 - 9).
 
 La défaite d'Alpha-Bêta contre Random (partie `G008`) est un cas rare, conservé tel quel : Random y a accumulé 14 graines dans une case, puis en a capturé 9 en un coup. Une mesure complémentaire à profondeur 3, avec le même protocole et d'autres graines, donne 2 000 victoires sur 2 000 contre Random (1 999 sur 2 000 avec les anciens poids).
