@@ -92,7 +92,7 @@ class SessionTests(unittest.TestCase):
         self.assertEqual(self.row(state['game_id'])['version'], 5)
 
     def test_each_ai_agent_saves_its_legal_move(self):
-        for agent in ('random', 'minimax', 'alphabeta', 'qlearning'):
+        for agent in ('random', 'minimax', 'alphabeta', 'qlearning', 'qpairs'):
             with self.subTest(agent=agent):
                 state = self.start(ai=True)
                 response = self.ai_move(state, agent)

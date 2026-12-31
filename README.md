@@ -1,7 +1,7 @@
 # AwaleAI
 
 Moteur de jeu Awalé en Python avec architecture modulaire.  
-Le projet implémente une variante documentée de l'Awalé, quatre agents IA (Aléatoire, Minimax, Alpha-Bêta, Q-Learning) et une interface web interactive connectée à une API REST FastAPI. Le Q-Learning reste expérimental : son apprentissage tactique est démontré, mais sa progression générale n'est pas établie.
+Le projet implémente une variante documentée de l'Awalé, cinq agents IA (Aléatoire, Minimax, Alpha-Bêta, Q-Learning, Q-Learning évolutif) et une interface web interactive connectée à une API REST FastAPI. Le Q-Learning reste expérimental : son apprentissage tactique est démontré, mais sa progression générale n'est pas établie.
 
 > Projet développé dans le cadre du **Club IA & IoT, IFRI**.
 
@@ -17,6 +17,7 @@ Le projet implémente une variante documentée de l'Awalé, quatre agents IA (Al
 - [API REST](#api-rest)
 - [Interface Web](#interface-web)
 - [Entraînement Q-Learning](#entraînement-q-learning)
+- [Entraînement du Q-Learning évolutif](#entraînement-du-q-learning-évolutif)
 - [Règles implémentées](#règles-implémentées)
 - [Tests et benchmarks](#tests-et-benchmarks)
 - [Audit technique des agents](#audit-technique-des-agents)
@@ -50,12 +51,14 @@ AwaleAI/
 ├── awale/
 │   └── ai/
 │       ├── qlearning.py        # Agent Q-Learning persistant + curriculum
-│       └── qpolicy.py          # Version compacte, utilisée pour jouer
+│       ├── qpolicy.py          # Version compacte, utilisée pour jouer
+│       └── qpairs.py           # Q-Learning évolutif, par paires de cases
 │
 ├── models/
 │   ├── q_table_latest.json     # Dernier checkpoint Q-Learning
 │   ├── q_table_best.json       # Checkpoint choisi par l'évaluation interne
-│   └── q_policy_best.bin       # Politique compacte dérivée de q_table_best.json
+│   ├── q_policy_best.bin       # Politique compacte dérivée de q_table_best.json
+│   └── q_pairs_best.bin        # Champion du Q-Learning évolutif
 │
 ├── api/
 │   ├── server.py               # API REST FastAPI (sessions isolées)
@@ -72,6 +75,7 @@ AwaleAI/
 ├── requirements-dev.txt        # Dépendances pour les tests API
 ├── main.py                     # Point d'entrée CLI, match IA vs IA en console
 ├── train_qlearning.py          # Lancement du curriculum d'entraînement
+├── train_qpairs.py             # Entraînement du Q-Learning évolutif
 ├── Les règles d'Awale.md       # Document de référence ; variantes régionales possibles
 ├── requirements.txt            # Dépendances Python
 ├── vercel.json                 # Frontend statique et proxy API vers Render
@@ -230,6 +234,7 @@ choose_move_by_agent(game, agent: str, depth: int | None = None) -> tuple[int | 
 | `"difficile"` | Alpha-Bêta | 5 |
 | `"expert"` | Alpha-Bêta | 8 |
 | `"qlearning"` | Q-Learning | Sans objet |
+| `"qpairs"` | Q-Learning évolutif | Sans objet |
 
 **Agents disponibles (Web UI) :**
 
@@ -239,6 +244,7 @@ choose_move_by_agent(game, agent: str, depth: int | None = None) -> tuple[int | 
 | Minimax | `minimax` | 1 – 8 |
 | Alpha-Bêta | `alphabeta` | 1 – 12 |
 | Q-Learning | `qlearning` | Sans objet |
+| Q-Learning évolutif | `qpairs` | Sans objet |
 
 Le routeur valide les profondeurs et applique, si elles sont omises, Minimax 2 et Alpha-Bêta 5. Les agents sans recherche ignorent la profondeur. Une partie terminée retourne `(None, None)`.
 
@@ -517,7 +523,7 @@ Chaque joueur est configurable indépendamment avant le lancement d'une partie :
 | --- | --- |
 | **Type de joueur** | Humain / Agent IA |
 | **Nom du joueur** | Facultatif, 80 caractères maximum |
-| **Agent IA** | Aléatoire / Minimax / Alpha-Bêta / Q-Learning |
+| **Agent IA** | Aléatoire / Minimax / Alpha-Bêta / Q-Learning / Q-Learning évolutif |
 | **Profondeur de recherche** | Valeur affichée en niveaux, masquée pour les agents sans recherche |
 | **Graine (reproductibilité)** | Champ entier facultatif (`0` à `2147483647`) permettant de rejouer exactement les mêmes tirages IA, avec affichage et bouton « Réutiliser » sur la graine active |
 
@@ -654,6 +660,40 @@ python -m awale.ai.qpolicy
 
 ---
 
+## Entraînement du Q-Learning évolutif
+
+L'agent `qpairs` (`awale/ai/qpairs.py`) corrige la limite principale de la version tabulaire, qui apprend chaque position par cœur. Il apprend un poids pour chaque **paire de cases** et leurs nombres de graines, soit 12 936 poids (environ 100 Ko). Il peut donc évaluer une position jamais rencontrée :
+
+```text
+Q(s,a) = graines capturées - V(position laissée à l'adversaire)
+V(s)   = somme des poids des 66 paires de cases
+```
+
+`V` estime les graines que le joueur au trait gagnera encore, moins celles de l'adversaire. L'agent s'entraîne uniquement contre lui-même et joue sans recherche en profondeur. Un coup qui atteint 25 graines est toujours joué.
+
+```powershell
+python train_qpairs.py --minutes 5
+```
+
+La commande continue le dernier modèle (`q_pairs_latest.bin`, non versionné), puis l'oppose au champion (`q_pairs_best.bin`) sur 200 ouvertures jouées des deux côtés. Le champion n'est remplacé que si le nouveau modèle obtient au moins 55 % des points. `--fresh` repart de zéro, `--seed` fixe la graine et `--games` remplace la durée par un nombre de parties. Redémarrer le serveur pour jouer avec un nouveau champion.
+
+Le modèle livré a joué 18 617 parties en 8 minutes. C'est le meilleur de huit entraînements, puis il a été mesuré sur 200 parties par adversaire, avec des ouvertures non utilisées pour ce choix :
+
+| Adversaire | Victoires | Nuls | Défaites |
+| --- | ---: | ---: | ---: |
+| Random | 200 | 0 | 0 |
+| Q-Learning tabulaire | 200 | 0 | 0 |
+| Alpha-Bêta prof. 1 | 190 | 1 | 9 |
+| Alpha-Bêta prof. 2 | 133 | 9 | 58 |
+| Alpha-Bêta prof. 3 | 73 | 5 | 122 |
+| Alpha-Bêta prof. 4 | 51 | 8 | 141 |
+
+**Limite mesurée :** ce type de modèle progresse vite, puis plafonne. Huit relances de 5 minutes à partir du champion obtiennent de 46,2 % à 54,5 % des points contre lui, 50,7 % en moyenne : aucune ne l'a remplacé. Pour aller nettement plus loin, il faudrait enrichir le modèle ou lui ajouter une recherche en profondeur.
+
+Cet agent ne fait pas partie du benchmark de présentation v2, dont le protocole reste fixé à quatre agents.
+
+---
+
 ## Règles implémentées
 
 - Le premier joueur est toujours J1 dans le moteur
@@ -695,7 +735,7 @@ Le [benchmark de présentation v2](benchmark/README.md) joue exactement **50 par
 
 Les [résultats mesurés](benchmark/results/presentation_50_v2/summary.md) donnent :
 - Tournoi principal (50 parties) : Random 7 victoires, 0 nul et 23 défaites sur 30 parties (23,3 %) ; Minimax prof. 3 : 20 / 0 / 0 sur 20 (100,0 %) ; Alpha-Bêta prof. 3 : 19 / 0 / 1 sur 20 (95,0 %) ; Q-Learning : 4 / 0 / 26 sur 30 (13,3 %).
-- Étude d'efficacité séparée (100 positions distinctes, prof. 3) : accord exact sur 100/100 coups (100,0 %), -51,1 % de nœuds explorés et 2,13x plus rapide pour Alpha-Bêta.
+- Étude d'efficacité séparée (100 positions distinctes, prof. 3) : accord exact sur 100/100 coups (100,0 %), -51,1 % de nœuds explorés et 2,10x plus rapide pour Alpha-Bêta.
 - Étude exploratoire de profondeur (10 parties appariées par niveau) : Minimax prof. 3 vs Alpha-Bêta prof. 4 (2 - 0 - 8) et Minimax prof. 3 vs Alpha-Bêta prof. 5 (1 - 0 - 9).
 
 La défaite d'Alpha-Bêta contre Random (partie `G008`) est un cas rare, conservé tel quel : Random y a accumulé 14 graines dans une case, puis en a capturé 9 en un coup. Une mesure complémentaire à profondeur 3, avec le même protocole et d'autres graines, donne 2 000 victoires sur 2 000 contre Random (1 999 sur 2 000 avec les anciens poids).
@@ -745,5 +785,5 @@ La [synthèse JSON](audit/results/agents_2026-11-21/summary.json) et les [courbe
 | --- | --- | --- |
 | **Phase 1** | Moteur de jeu : plateau, règles, captures, scores | Implémenté et vérifié pour la variante locale ; conformité officielle non certifiée |
 | **Phase 2** | IA classique + Interface : Aléatoire, Heuristique, Minimax, Alpha-Bêta, API REST, Web UI | Disponibles ; recherches auditées, heuristique et coûts aux grandes profondeurs à étudier |
-| **Phase 3** | IA par renforcement : Q-Learning tabulaire + curriculum | Expérimental ; état complet et progression générale à améliorer et valider |
+| **Phase 3** | IA par renforcement : Q-Learning tabulaire + curriculum, Q-Learning évolutif | Tabulaire expérimental, conservé pour comparaison ; version évolutive nettement plus forte, réentraînable |
 | **Phase 4** | Tests automatisés, benchmark inter-agents et documentation | ✅ Disponibles ; démo à finaliser |

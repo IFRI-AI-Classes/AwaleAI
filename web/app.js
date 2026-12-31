@@ -9,6 +9,7 @@ const AGENT_DEPTHS = {
     minimax:   [1,2,3,4,5,6,7,8],
     alphabeta: [1,2,3,4,5,6,7,8,9,10,11,12],
     qlearning: null,
+    qpairs:    null,
 };
 
 // Libellés affichés dans le label du joueur
@@ -17,6 +18,7 @@ const AGENT_LABELS = {
     minimax:   'Minimax',
     alphabeta: 'Alpha-Bêta',
     qlearning: 'Q-Learning',
+    qpairs:    'Q-Learning évolutif',
 };
 
 // Profondeur par défaut selon l'agent
@@ -30,6 +32,7 @@ const AGENT_HELP = {
     minimax: 'Explore les possibilités de jeu sur plusieurs niveaux pour choisir le coup offrant le meilleur résultat.',
     alphabeta: "Utilise l'élagage Alpha-Bêta pour réduire les recherches inutiles et accélérer la prise de décision.",
     qlearning: 'Agent expérimental entraîné par essais. Son niveau de jeu reste variable.',
+    qpairs: 'Apprend en jouant contre lui-même et sait juger des positions jamais vues. Nettement plus fort que le Q-Learning.',
 };
 
 const MAX_SEED = 2147483647;
@@ -346,7 +349,7 @@ class AwaleGame {
 
     /**
      * Reconstruit le <select> de profondeur selon l'agent sélectionné.
-     * Masque la ligne si l'agent n'utilise pas de profondeur (random, qlearning).
+     * Masque la ligne si l'agent n'utilise pas de profondeur (random, qlearning, qpairs).
      */
     _refreshDepthSelect(playerKey) {
         const agentSelect = document.getElementById(`${playerKey}-agent`);
@@ -534,7 +537,7 @@ class AwaleGame {
 
         const agent       = telemetry.agent || '';
         const isRandom    = agent === 'random';
-        const isQLearning = agent === 'qlearning';
+        const isQLearning = agent === 'qlearning' || agent === 'qpairs';
 
         // Cache le message "aucune IA"
         if (this.analysisEmpty) this.analysisEmpty.style.display = 'none';
