@@ -1,0 +1,157 @@
+{
+  "agents": {
+    "random": {
+      "wins": 108,
+      "draws": 5,
+      "losses": 687,
+      "games": 800,
+      "seconds": 1.742196295352187,
+      "moves": 24795,
+      "win_rate": 0.135,
+      "mean_decision_ms": 0.07026401675144936
+    },
+    "qlearning": {
+      "wins": 87,
+      "draws": 5,
+      "losses": 708,
+      "games": 800,
+      "seconds": 1.4897543005354237,
+      "moves": 27395,
+      "win_rate": 0.10875,
+      "mean_decision_ms": 0.05438051836230785
+    },
+    "qpairs": {
+      "wins": 568,
+      "draws": 16,
+      "losses": 216,
+      "games": 800,
+      "seconds": 7.477086100872839,
+      "moves": 29951,
+      "win_rate": 0.71,
+      "mean_decision_ms": 0.2496439551558492
+    },
+    "minimax": {
+      "wins": 508,
+      "draws": 11,
+      "losses": 81,
+      "games": 600,
+      "seconds": 190.69082350033568,
+      "moves": 18636,
+      "win_rate": 0.8466666666666667,
+      "mean_decision_ms": 10.232390185680172
+    },
+    "alphabeta": {
+      "wins": 508,
+      "draws": 5,
+      "losses": 87,
+      "games": 600,
+      "seconds": 96.8344179992273,
+      "moves": 18695,
+      "win_rate": 0.8466666666666667,
+      "mean_decision_ms": 5.179696068426173
+    }
+  },
+  "versus": {
+    "random": {
+      "qlearning": {
+        "wins": 108,
+        "draws": 5,
+        "losses": 87
+      },
+      "qpairs": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 200
+      },
+      "minimax": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 200
+      },
+      "alphabeta": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 200
+      }
+    },
+    "qlearning": {
+      "random": {
+        "wins": 87,
+        "draws": 5,
+        "losses": 108
+      },
+      "qpairs": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 200
+      },
+      "minimax": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 200
+      },
+      "alphabeta": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 200
+      }
+    },
+    "qpairs": {
+      "random": {
+        "wins": 200,
+        "draws": 0,
+        "losses": 0
+      },
+      "qlearning": {
+        "wins": 200,
+        "draws": 0,
+        "losses": 0
+      },
+      "minimax": {
+        "wins": 81,
+        "draws": 11,
+        "losses": 108
+      },
+      "alphabeta": {
+        "wins": 87,
+        "draws": 5,
+        "losses": 108
+      }
+    },
+    "minimax": {
+      "random": {
+        "wins": 200,
+        "draws": 0,
+        "losses": 0
+      },
+      "qlearning": {
+        "wins": 200,
+        "draws": 0,
+        "losses": 0
+      },
+      "qpairs": {
+        "wins": 108,
+        "draws": 11,
+        "losses": 81
+      }
+    },
+    "alphabeta": {
+      "random": {
+        "wins": 200,
+        "draws": 0,
+        "losses": 0
+      },
+      "qlearning": {
+        "wins": 200,
+        "draws": 0,
+        "losses": 0
+      },
+      "qpairs": {
+        "wins": 108,
+        "draws": 5,
+        "losses": 87
+      }
+    }
+  },
+  "csv_sha256": "313296964cac7bb2d80de9b88820efa14e08da3009d61b617d02c3d1130f7e4f"
+}

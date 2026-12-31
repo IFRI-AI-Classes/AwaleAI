@@ -1,5 +1,7 @@
 # Benchmark AwaleAI v2 : 50 parties (5 duels)
 
+> La [v3](results/presentation_v3/summary.md) (`run_v3.py`, `config_v3.json`) ajoute le Q-Learning évolutif : 1 800 parties, 9 duels de 200. Ce document décrit la v2, conservée pour comparer.
+
 Un tournoi local entre Random, Minimax, Alpha-Bêta et Q-Learning, avec **50 parties uniques** réparties en **5 duels** (sans face-à-face direct Minimax vs Alpha-Bêta à profondeur égale), complété par une étude d'efficacité et une étude exploratoire de l'effet de la profondeur. Le script n'entraîne aucun agent et ne modifie aucun algorithme ni modèle.
 
 ## Protocole fixé

@@ -1,0 +1,21 @@
+{
+  "agents": ["random", "qlearning", "qpairs", "minimax", "alphabeta"],
+  "excluded_duel": ["minimax", "alphabeta"],
+  "games_per_duel": 200,
+  "total_games": 1800,
+  "master_seed": 20261231,
+  "opening_plies": 4,
+  "max_plies": 500,
+  "depths": {"minimax": 3, "alphabeta": 3},
+  "models": {
+    "models/q_table_best.json": "549d0b34ea75aa6030648ed46957c30497aa3dbefdb657cb392c8b65568549e9",
+    "models/q_policy_best.bin": "aff6121697683533135b059e9e715db0055a7e63fec2a54a60113c5ee45921e8",
+    "models/q_pairs_best.bin": "d55cadd80ca6cd977d18a82bf31508732b900d2e644a04d88a6acbf4a0ff5164"
+  },
+  "output_directory": "benchmark/results/presentation_v3",
+  "chart": {
+    "filename": "benchmark_v3.png",
+    "title": "Benchmark des agents IA : 1 800 parties (9 duels)",
+    "colors": {"wins": "#2255D6", "draws": "#B4D9F2", "losses": "#173B65"}
+  }
+}
