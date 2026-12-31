@@ -8,14 +8,14 @@
       "games": 30,
       "first_player_games": 15,
       "second_player_games": 15,
-      "decision_seconds": 0.09504529996775091,
+      "decision_seconds": 0.13744039970333688,
       "agent_moves": 1017,
       "nodes_explored": 0,
       "win_rate_denominator": 30,
       "win_rate": 0.23333333333333334,
       "draw_rate": 0.0,
       "loss_rate": 0.7666666666666667,
-      "mean_decision_ms": 0.09345653880801466,
+      "mean_decision_ms": 0.1351429692264866,
       "mean_nodes_per_move": null
     },
     "minimax": {
@@ -25,14 +25,14 @@
       "games": 20,
       "first_player_games": 10,
       "second_player_games": 10,
-      "decision_seconds": 3.8334685998415807,
+      "decision_seconds": 5.537821700127097,
       "agent_moves": 350,
       "nodes_explored": 41810,
       "win_rate_denominator": 20,
       "win_rate": 1.0,
       "draw_rate": 0.0,
       "loss_rate": 0.0,
-      "mean_decision_ms": 10.952767428118802,
+      "mean_decision_ms": 15.822347714648847,
       "mean_nodes_per_move": 119.45714285714286
     },
     "alphabeta": {
@@ -42,14 +42,14 @@
       "games": 20,
       "first_player_games": 10,
       "second_player_games": 10,
-      "decision_seconds": 2.475651900298544,
+      "decision_seconds": 3.3155583000043407,
       "agent_moves": 428,
       "nodes_explored": 24522,
       "win_rate_denominator": 20,
       "win_rate": 0.95,
       "draw_rate": 0.0,
       "loss_rate": 0.05,
-      "mean_decision_ms": 5.784233411912487,
+      "mean_decision_ms": 7.746631542066217,
       "mean_nodes_per_move": 57.294392523364486
     },
     "qlearning": {
@@ -59,14 +59,14 @@
       "games": 30,
       "first_player_games": 15,
       "second_player_games": 15,
-      "decision_seconds": 0.1411514997453196,
+      "decision_seconds": 0.24645149990101345,
       "agent_moves": 1123,
       "nodes_explored": 0,
       "win_rate_denominator": 30,
       "win_rate": 0.13333333333333333,
       "draw_rate": 0.0,
       "loss_rate": 0.8666666666666667,
-      "mean_decision_ms": 0.12569145124249295,
+      "mean_decision_ms": 0.21945814773019898,
       "mean_nodes_per_move": null
     }
   },
@@ -142,6 +142,6 @@
     "blocage": 3,
     "score": 47
   },
-  "csv_sha256": "0729ed05e03b88c1a8a97b67dd5c2642323bed6cca98c23b244462ef1206b7a8",
-  "total_game_duration_seconds": 6.993145899992669
+  "csv_sha256": "cd249f96d1bffc869cc27b8040160b62ab677df9f69a949f5d4abea7fdb9e9d0",
+  "total_game_duration_seconds": 9.911556699953508
 }

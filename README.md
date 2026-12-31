@@ -49,11 +49,13 @@ AwaleAI/
 │
 ├── awale/
 │   └── ai/
-│       └── qlearning.py        # Agent Q-Learning persistant + curriculum
+│       ├── qlearning.py        # Agent Q-Learning persistant + curriculum
+│       └── qpolicy.py          # Version compacte, utilisée pour jouer
 │
 ├── models/
 │   ├── q_table_latest.json     # Dernier checkpoint Q-Learning
-│   └── q_table_best.json       # Checkpoint choisi par l'évaluation interne
+│   ├── q_table_best.json       # Checkpoint choisi par l'évaluation interne
+│   └── q_policy_best.bin       # Politique compacte dérivée de q_table_best.json
 │
 ├── api/
 │   ├── server.py               # API REST FastAPI (sessions isolées)
@@ -240,7 +242,7 @@ choose_move_by_agent(game, agent: str, depth: int | None = None) -> tuple[int | 
 
 Le routeur valide les profondeurs et applique, si elles sont omises, Minimax 2 et Alpha-Bêta 5. Les agents sans recherche ignorent la profondeur. Une partie terminée retourne `(None, None)`.
 
-L'agent Q-Learning est chargé paresseusement (`_get_qlearning_agent()`) : `models/q_table_best.json` est préféré pour jouer, avec repli sur `q_table_latest.json`. « Best » désigne le record d'une évaluation interne bruitée et ne garantit pas une meilleure performance sur d'autres parties. L'entraînement reprend le dernier checkpoint (`QLearningAgent(checkpoint="latest")`).
+L'agent Q-Learning est chargé paresseusement (`_get_qlearning_agent()`) : il joue avec `models/q_policy_best.bin`, version compacte de `models/q_table_best.json`. Si elle est absente, abîmée ou plus ancienne que la table, la table complète est chargée, avec repli sur `q_table_latest.json`. « Best » désigne le record d'une évaluation interne bruitée et ne garantit pas une meilleure performance sur d'autres parties. L'entraînement reprend le dernier checkpoint (`QLearningAgent(checkpoint="latest")`).
 
 ---
 
@@ -642,6 +644,14 @@ run_curriculum(agent)
 
 Ce code lance les 4 500 épisodes et écrit dans `models/experiment_seed_7/`. Le chargement d'un modèle de ce dossier se fait avec `QLearningAgent(model_dir="models/experiment_seed_7", checkpoint="latest")`.
 
+**Version compacte pour jouer (`awale/ai/qpolicy.py`) :**
+
+Pour jouer, seul le meilleur coup de chaque position est utile. `q_policy_best.bin` (9 Mo) le conserve avec une clé exacte de 64 bits par position, sans collision. Les coups sont identiques à ceux de la table complète ; mesuré sous Windows, le processus occupe environ 25 Mo au lieu de 500 Mo. `train_qlearning.py` recrée ce fichier à la fin de l'entraînement. Pour le recréer à la main :
+
+```powershell
+python -m awale.ai.qpolicy
+```
+
 ---
 
 ## Règles implémentées
@@ -685,7 +695,7 @@ Le [benchmark de présentation v2](benchmark/README.md) joue exactement **50 par
 
 Les [résultats mesurés](benchmark/results/presentation_50_v2/summary.md) donnent :
 - Tournoi principal (50 parties) : Random 7 victoires, 0 nul et 23 défaites sur 30 parties (23,3 %) ; Minimax prof. 3 : 20 / 0 / 0 sur 20 (100,0 %) ; Alpha-Bêta prof. 3 : 19 / 0 / 1 sur 20 (95,0 %) ; Q-Learning : 4 / 0 / 26 sur 30 (13,3 %).
-- Étude d'efficacité séparée (100 positions distinctes, prof. 3) : accord exact sur 100/100 coups (100,0 %), -51,1 % de nœuds explorés et 2,09x plus rapide pour Alpha-Bêta.
+- Étude d'efficacité séparée (100 positions distinctes, prof. 3) : accord exact sur 100/100 coups (100,0 %), -51,1 % de nœuds explorés et 2,13x plus rapide pour Alpha-Bêta.
 - Étude exploratoire de profondeur (10 parties appariées par niveau) : Minimax prof. 3 vs Alpha-Bêta prof. 4 (2 - 0 - 8) et Minimax prof. 3 vs Alpha-Bêta prof. 5 (1 - 0 - 9).
 
 La défaite d'Alpha-Bêta contre Random (partie `G008`) est un cas rare, conservé tel quel : Random y a accumulé 14 graines dans une case, puis en a capturé 9 en un coup. Une mesure complémentaire à profondeur 3, avec le même protocole et d'autres graines, donne 2 000 victoires sur 2 000 contre Random (1 999 sur 2 000 avec les anciens poids).

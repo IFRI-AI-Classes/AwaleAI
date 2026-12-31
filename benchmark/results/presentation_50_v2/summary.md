@@ -8,10 +8,10 @@ Résultats mesurés localement avec le moteur actualisé (triple répétition tr
 
 | Agent | Victoires | Matchs nuls | Défaites | Parties | Taux de victoire | Premier / second joueur | Temps moy. / coup | Nœuds moy. / coup |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Random | 7 | 0 | 23 | 30 | 23.3 % | 15 / 15 | 0.09 ms | n/a |
-| Minimax | 20 | 0 | 0 | 20 | 100.0 % | 10 / 10 | 10.95 ms | 119.5 |
-| Alpha-Bêta | 19 | 0 | 1 | 20 | 95.0 % | 10 / 10 | 5.78 ms | 57.3 |
-| Q-Learning | 4 | 0 | 26 | 30 | 13.3 % | 15 / 15 | 0.13 ms | n/a |
+| Random | 7 | 0 | 23 | 30 | 23.3 % | 15 / 15 | 0.14 ms | n/a |
+| Minimax | 20 | 0 | 0 | 20 | 100.0 % | 10 / 10 | 15.82 ms | 119.5 |
+| Alpha-Bêta | 19 | 0 | 1 | 20 | 95.0 % | 10 / 10 | 7.75 ms | 57.3 |
+| Q-Learning | 4 | 0 | 26 | 30 | 13.3 % | 15 / 15 | 0.22 ms | n/a |
 
 Le taux de victoire utilise le nombre total de parties disputées par chaque agent (30 pour Random et Q-Learning, 20 pour Minimax et Alpha-Bêta), matchs nuls et défaites inclus.
 
@@ -25,7 +25,7 @@ Le taux de victoire utilise le nombre total de parties disputées par chaque age
 | Q-Learning vs Minimax | 0 | 0 | 10 | 42.5 | `{"score":10}` |
 | Q-Learning vs Alpha-Bêta | 0 | 0 | 10 | 53.1 | `{"score":10}` |
 
-Durée cumulée mesurée des 50 parties : 6.993 s. Motifs de fin : `{"blocage":3,"score":47}`.
+Durée cumulée mesurée des 50 parties : 9.912 s. Motifs de fin : `{"blocage":3,"score":47}`.
 
 ## 2. Efficacité : Minimax vs Alpha-Bêta à profondeur égale
 
@@ -34,7 +34,7 @@ Comparaison séparée sur **100 positions** distinctes de milieu de partie, à p
 | Mesure | Minimax | Alpha-Bêta | Écart |
 | --- | ---: | ---: | ---: |
 | Nœuds moyens par coup | 138.1 | 67.6 | -51.1 % |
-| Temps moyen par coup | 14.76 ms | 7.06 ms | 2.09x plus rapide |
+| Temps moyen par coup | 16.03 ms | 7.51 ms | 2.13x plus rapide |
 | Accord exact sur le coup choisi | 100 / 100 | 100.0 % | identiques |
 
 ## 3. Étude exploratoire de l'effet de la profondeur (Minimax vs Alpha-Bêta)
@@ -43,8 +43,8 @@ Confrontations séparées hors tournoi principal (10 parties appariées aller-re
 
 | Confrontation | Victoires Minimax | Nuls | Victoires Alpha-Bêta | Temps moy. MM / AB | Nœuds moy. MM / AB | Motifs de fin |
 | --- | ---: | ---: | ---: | --- | --- | --- |
-| Minimax prof. 3 vs Alpha-Bêta prof. 4 | 2 | 0 | 8 | 8.91 ms / 12.87 ms | 65.7 / 98.2 | `{"blocage":1,"repetition":1,"score":8}` |
-| Minimax prof. 3 vs Alpha-Bêta prof. 5 | 1 | 0 | 9 | 7.38 ms / 25.94 ms | 58.8 / 231.0 | `{"repetition":3,"score":7}` |
+| Minimax prof. 3 vs Alpha-Bêta prof. 4 | 2 | 0 | 8 | 10.79 ms / 14.87 ms | 65.7 / 98.2 | `{"blocage":1,"repetition":1,"score":8}` |
+| Minimax prof. 3 vs Alpha-Bêta prof. 5 | 1 | 0 | 9 | 9.75 ms / 34.31 ms | 58.8 / 231.0 | `{"repetition":3,"score":7}` |
 
 ## 4. Protocole et Q-Learning
 

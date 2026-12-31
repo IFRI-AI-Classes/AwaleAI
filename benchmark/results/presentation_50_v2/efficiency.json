@@ -9,7 +9,7 @@
   "minimax_mean_nodes": 138.13,
   "alphabeta_mean_nodes": 67.56,
   "nodes_reduction_pct": 51.08955331933686,
-  "minimax_mean_ms": 14.762223001016537,
-  "alphabeta_mean_ms": 7.055802999966545,
-  "speedup_factor": 2.092210199333305
+  "minimax_mean_ms": 16.025063000852242,
+  "alphabeta_mean_ms": 7.506529000820592,
+  "speedup_factor": 2.1348166375032225
 }

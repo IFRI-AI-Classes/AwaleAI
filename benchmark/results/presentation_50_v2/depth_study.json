@@ -11,8 +11,8 @@
       "alphabeta_wins": 8,
       "minimax_win_rate": 0.2,
       "alphabeta_win_rate": 0.8,
-      "minimax_mean_ms": 8.910763873349055,
-      "alphabeta_mean_ms": 12.871631053423762,
+      "minimax_mean_ms": 10.789046927649629,
+      "alphabeta_mean_ms": 14.87068743032899,
       "minimax_mean_nodes": 65.68156424581005,
       "alphabeta_mean_nodes": 98.24399260628466,
       "end_reasons": {
@@ -31,8 +31,8 @@
       "alphabeta_wins": 9,
       "minimax_win_rate": 0.1,
       "alphabeta_win_rate": 0.9,
-      "minimax_mean_ms": 7.384070260905782,
-      "alphabeta_mean_ms": 25.93859635400501,
+      "minimax_mean_ms": 9.749945564823145,
+      "alphabeta_mean_ms": 34.31192118058688,
       "minimax_mean_nodes": 58.84347826086957,
       "alphabeta_mean_nodes": 230.99652777777777,
       "end_reasons": {
@@ -41,5 +41,5 @@
       }
     }
   ],
-  "csv_sha256": "06627b311c80759a9667b2e52a3071ef711c96bc580b293e84df8f383e9ea33b"
+  "csv_sha256": "9bfc627986355bc838b6f725111e55635f85c56f819f252a623ed1d7c26f2ac0"
 }

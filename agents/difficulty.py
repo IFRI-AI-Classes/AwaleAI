@@ -6,9 +6,9 @@ from agents.random.random_agent import random_move
 from agents.minimax.minimax import Minimax
 from agents.alpha_beta.elagage import best_move as alpha_beta_move
 from agents.rng import resolve_rng
-from awale.ai.qlearning import QLearningAgent
+from awale.ai.qpolicy import load_player
 
-_qlearning_agent: Optional[QLearningAgent] = None
+_qlearning_agent = None
 
 # Niveaux prédéfinis (conservés pour rétrocompatibilité CLI / main.py)
 LEVELS = {
@@ -55,12 +55,12 @@ AGENTS = {
 }
 
 
-def _get_qlearning_agent() -> QLearningAgent:
+def _get_qlearning_agent():
     """Return a lazily initialized Q-learning agent instance."""
     global _qlearning_agent
 
     if _qlearning_agent is None:
-        _qlearning_agent = QLearningAgent()
+        _qlearning_agent = load_player()
 
     return _qlearning_agent
 
