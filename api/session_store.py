@@ -101,7 +101,7 @@ def _decode(row, lock):
                     or len(player["name"]) > 80 or player["type"] not in ("human", "ai")):
                 raise ValueError("Configuration persistée invalide.")
             agent, depth = player.get("agent"), player.get("depth")
-            if (agent is not None and agent not in ("random", "minimax", "alphabeta", "qlearning")
+            if (agent is not None and agent not in ("random", "minimax", "alphabeta", "qlearning", "qpairs")
                     or depth is not None and (type(depth) is not int
                     or agent == "minimax" and not 1 <= depth <= 8
                     or agent == "alphabeta" and not 1 <= depth <= 12)):

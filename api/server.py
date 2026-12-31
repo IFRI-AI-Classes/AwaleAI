@@ -57,7 +57,7 @@ GameSeed = Annotated[int, Field(strict=True, ge=0, le=MAX_SEED)]
 class PlayerConfig(BaseModel):
     name: str = Field(default="Joueur", max_length=80)
     type: Literal["human", "ai"] = "human"
-    agent: Optional[Literal["random", "minimax", "alphabeta", "qlearning"]] = None
+    agent: Optional[Literal["random", "minimax", "alphabeta", "qlearning", "qpairs"]] = None
     depth: Optional[int] = Field(default=None, strict=True)
 
 

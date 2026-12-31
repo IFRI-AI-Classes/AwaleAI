@@ -235,6 +235,7 @@ __marimo__/
 
 # Fresh Q-tables from experiments; historical models remain versioned
 /models/experiment_*/
+/models/q_pairs_latest.bin
 .q-table-*.tmp
 
 # Temporary benchmark artifacts
